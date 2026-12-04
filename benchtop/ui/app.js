@@ -709,6 +709,7 @@
   }
 
   $("#mark").innerHTML = I.mark;
+  $("#wordmark").innerHTML = I.wordmark;
   $("#gearIco").innerHTML = I.gear;
   $("#refreshIco").innerHTML = I.refresh;
   renderNav();
