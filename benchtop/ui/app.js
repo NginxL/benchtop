@@ -61,7 +61,8 @@
       <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-bind="${bind}" data-unit="${unit}" data-step="${step}" style="--p:${pct}%" ${disabled ? "disabled" : ""}></div>`;
   };
   const stat = (k, v, cls = "", unit = "") => `<div class="stat ${cls}"><div class="k">${k}</div><div class="v"><span data-roll="${esc(v)}">${esc(v)}</span>${unit ? `<small>${esc(unit)}</small>` : ""}</div></div>`;
-  const doneCard = (title, path, next, isFolder) => `<div class="done"><span class="ico">${I.check}</span><div class="grow"><b>${esc(title)}</b>${path ? `<span class="path">${esc(path)}</span>` : ""}${next ? `<div class="hint" style="margin-top:4px">${esc(next)}</div>` : ""}</div>
+  const shortPath = (p) => { const parts = String(p).split(/[\\/]/).filter(Boolean); return parts.length > 3 ? "…/" + parts.slice(-3).join("/") : p; };
+  const doneCard = (title, path, next, isFolder) => `<div class="done"><span class="ico">${I.check}</span><div class="grow"><b>${esc(title)}</b>${path ? `<span class="path" title="${esc(path)}">${esc(shortPath(path))}</span>` : ""}${next ? `<div class="hint" style="margin-top:4px">${esc(next)}</div>` : ""}</div>
       ${path ? `<button class="btn" data-action="reveal" data-path="${esc(path)}"><span class="ico">${I.reveal}</span>${isFolder ? "Open folder" : "Show file"}</button>` : ""}</div>`;
   const empty = (tool, line) => `<div class="card"><div class="empty"><div><div class="art">${ART[tool]}</div><b>${esc(line)}</b></div></div></div>`;
 
@@ -359,21 +360,26 @@
           done += (a.warnings || []).map((w) => `<div class="banner info"><span class="ico">${I.info}</span><div class="grow">${esc(w)}</div></div>`).join("");
         }
         const chip = (st) => `<span class="qc ${st}">${st === "ok" ? "Pass" : st === "warn" ? "Check" : "Fix"}</span>`;
-        const sign = (x) => (x > 0 ? "+" : "") + Number(x).toFixed(2);
-        const cards = r.shots.map((sh) => {
+        const sign = (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Number(x)).toFixed(d);
+        const short = (l) => String(l || "").split(" / ")[0];
+        const cards = r.shots.map((sh, i) => {
           const g = sh.grade, q = sh.qc, pv = sh.previews || {};
-          const flags = q ? q.checks.filter((c) => c.level !== "ok").map((c) => `<div class="flag ${c.level}">${esc(c.check)} · ${esc(c.note)}</div>`).join("") : "";
-          const pick = `<select class="input small" data-action="cam" data-key="${esc(sh.key)}"><option value="">${sh.camera ? "Camera: " + esc(sh.cameraLabel) : "Pick camera"}</option>
+          const tag = `<span class="key">Shot ${String(i + 1).padStart(2, "0")}${sh.scene ? ` · Scene ${sh.scene}` : ""}</span>`;
+          const flags = q ? q.checks.filter((c) => c.level !== "ok").map((c) => `<div class="flag ${c.level}"><span class="dot"></span>${esc(c.check)}<span class="dim">${esc(c.note)}</span></div>`).join("") : "";
+          const pick = `<select class="input small cam" data-action="cam" data-key="${esc(sh.key)}" title="${esc(sh.cameraLabel || "")}"><option value="">${sh.camera ? esc(short(sh.cameraLabel)) : "Pick camera"}</option>
               ${cams.map((c) => `<option value="${esc(c.id)}" ${S.cams[sh.key] === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>`;
-          const img = pv.after ? `<div class="ba"><img class="after" src="${fileUrl(pv.after)}" alt="Graded"><img class="before" src="${fileUrl(pv.before)}" alt="Before"><span class="key">${esc(sh.key)}</span>${chip(q.status)}</div>`
-            : `<div class="ba empty-ba"><span class="key">${esc(sh.key)}</span><div class="hint">${esc(sh.error || "Not graded")}</div></div>`;
-          return `<div class="shot cshot">${img}<div class="meta"><div class="t">${esc(sh.name)}</div>
-            ${g ? `<div class="mono dim">EXP ${sign(g.exposure)} · WB ${g.wb.map(sign).join(" ")} · CON ${Number(g.contrast).toFixed(2)}${g.nr !== "off" ? " · NR " + esc(g.nr) : ""}</div>` : ""}
-            ${flags}<div style="margin-top:8px">${pick}</div></div></div>`;
+          const img = pv.after ? `<div class="ba" style="--x:50%"><img class="after" src="${fileUrl(pv.after)}" alt="Graded"><img class="before" src="${fileUrl(pv.before)}" alt="Log"><i class="wipe"></i><span class="side l">Log</span><span class="side r">Graded</span>${tag}${chip(q.status)}</div>`
+            : `<div class="ba empty-ba">${tag}<div class="hint">${esc(sh.error || "Not graded")}</div></div>`;
+          const wb = g ? g.wb : [0, 0, 0];
+          const nums = g ? `<div class="gnums">
+              <div><label>Exposure</label><b>${sign(g.exposure)}</b></div>
+              <div><label>Balance</label><b class="rgb"><span style="--c:#ff6b6b">${sign(wb[0])}</span><span style="--c:#5be38a">${sign(wb[1])}</span><span style="--c:#5fb4ff">${sign(wb[2])}</span></b></div>
+              <div><label>Contrast</label><b>${Number(g.contrast).toFixed(2)}</b></div></div>` : "";
+          return `<div class="shot cshot">${img}<div class="meta"><div class="row1"><div class="t" title="${esc(sh.name)}">${esc(sh.name)}</div>${pick}</div>${nums}${flags}</div></div>`;
         }).join("");
         const right = `${done}<div class="stats">${stat("Graded", r.graded, "accent")}${stat("Scenes", r.scenes)}${stat("Pass", r.status.ok)}${stat("Check", r.status.warn + r.status.fail)}</div>
           <div class="card" style="margin-top:10px"><h3>Nodes · ${esc(r.working)}</h3>${strip}</div>
-          <div class="card" style="margin-top:10px"><div class="shots">${cards}</div><div class="hint" style="margin-top:10px">Hover a shot to see it before.</div></div>`;
+          <div class="shots cgrid" style="margin-top:10px">${cards}</div>`;
         return `<div class="layout"><div>${left}</div><div>${right}</div></div>`;
       },
       params() {
@@ -710,6 +716,12 @@
 
   $("#mark").innerHTML = I.mark;
   $("#wordmark").innerHTML = I.wordmark;
+  document.addEventListener("pointermove", (e) => {
+    const ba = e.target.closest && e.target.closest(".cshot .ba");
+    if (!ba) return;
+    const b = ba.getBoundingClientRect();
+    ba.style.setProperty("--x", Math.max(0, Math.min(100, ((e.clientX - b.left) / b.width) * 100)).toFixed(1) + "%");
+  });
   $("#gearIco").innerHTML = I.gear;
   $("#refreshIco").innerHTML = I.refresh;
   renderNav();

@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = os.path.join(ROOT, "docs", "images")
@@ -58,7 +57,7 @@ def banner():
 <div style="position:absolute;left:130px;top:340px;font-size:68px;font-weight:500;letter-spacing:-.02em">The free toolkit for <span class="accent">DaVinci Resolve</span></div>
 <div style="position:absolute;left:130px;top:470px;width:1180px;display:flex;flex-wrap:wrap;gap:20px">{chips}</div>
 <div class="mono" style="position:absolute;left:130px;top:760px;font-size:28px">Studio <b>live</b> · Free via <b>timeline files</b> · macOS · Windows · Linux · MIT</div>
-<img class="shot" src="file://{IMG}/silence.png" style="left:1380px;top:120px;width:1500px">"""
+<div class="shot" style="left:1380px;top:96px;width:1500px;height:900px;overflow:hidden"><img src="file://{IMG}/color-applied.png" style="position:absolute;width:1500px;left:0;top:-300px"></div>"""
     return page(2560, 880, body, "")
 
 
@@ -69,8 +68,8 @@ def social():
 <div style="position:absolute;left:64px;top:64px;width:140px;height:140px">{icon}</div>
 <div style="position:absolute;left:64px;top:232px;height:92px">{wm.replace('<svg ', '<svg style="height:92px;width:auto" ', 1)}</div>
 <div style="position:absolute;left:64px;top:360px;font-size:40px;font-weight:500;line-height:1.2;letter-spacing:-.01em">The free toolkit<br>for <span class="accent">DaVinci Resolve</span></div>
-<div class="mono" style="position:absolute;left:64px;top:548px;font-size:19px">Silence cutter · VFX pull list · Deliverables<br>Media doctor · Auto Color · MIT</div>
-<img class="shot" src="file://{IMG}/silence.png" style="left:640px;top:80px;width:900px;border-radius:18px">"""
+<div class="mono" style="position:absolute;left:64px;top:548px;font-size:19px">Auto Color · Silence cutter · VFX pull list<br>Deliverables · Media doctor · MIT</div>
+<div class="shot" style="left:600px;top:96px;width:760px;height:430px;overflow:hidden;border-radius:18px"><img src="file://{IMG}/color-applied.png" style="position:absolute;width:1180px;left:-393px;top:-340px"></div>"""
     return page(1280, 640, body, "")
 
 

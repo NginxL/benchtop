@@ -38,7 +38,7 @@ benchtop = "benchtop.app:main"
 packages = ["benchtop", "benchtop.timeline", "benchtop.tools", "benchtop.color"]
 
 [tool.setuptools.package-data]
-benchtop = ["ui/*", "ui/fonts/*", "color/*.toml", "color/templates/*"]
+benchtop = ["ui/*", "ui/fonts/*", "color/*.toml", "color/templates/*", "demo_assets/*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "benchtop.__version__" }

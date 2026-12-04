@@ -64,7 +64,7 @@ def _speechy_wav(path: str, seconds: float, seed: int, rate: int = 16000) -> Non
         w.writeframes(bytes(frames))
 
 
-DEMO_VERSION = "4"   # bump when the sample media changes, so old demo folders regenerate
+DEMO_VERSION = "5"   # bump when the sample media changes, so old demo folders regenerate
 
 
 def _blur(img: np.ndarray, r: int = 2) -> np.ndarray:
@@ -135,6 +135,21 @@ def _exterior_scene(h: int = 720, w: int = 1280) -> np.ndarray:
     return np.clip(_blur(img, 1), 0, None)
 
 
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo_assets")
+
+
+def _photo_scene(key: str, exe: str, h: int = 720, w: int = 1280):
+    """Scene-linear Rec.709 from a sample still in demo_assets, or None if it isn't there."""
+    path = os.path.join(ASSETS, f"{key}.jpg")
+    if not os.path.exists(path):
+        return None
+    from .color import spaces as S
+    raw = subprocess.run([exe, "-hide_banner", "-loglevel", "error", "-i", path, "-vf", f"scale={w}:{h}",
+                          "-f", "rawvideo", "-pix_fmt", "rgb48le", "-"], capture_output=True, check=True).stdout
+    img = np.frombuffer(raw, dtype="<u2").reshape(h, w, 3).astype(np.float64) / 65535.0
+    return S.CURVES["rec709"][0](img)
+
+
 def _encode_log(lin709: np.ndarray, curve: str, gamut: str, stops: float, cast, seed: int) -> np.ndarray:
     from .color import spaces as S
     lin = lin709 * (2.0 ** stops) * np.asarray(cast)
@@ -174,7 +189,9 @@ def make_sample_media(force: bool = False) -> dict:
         out[key] = path
         if os.path.exists(path) and not force:
             continue
-        lin = _interview_scene(seed=seed) if scene == "interview" else _exterior_scene()
+        lin = _photo_scene(key, exe)
+        if lin is None:
+            lin = _interview_scene(seed=seed) if scene == "interview" else _exterior_scene()
         png = os.path.join(d, f"{key}.png")
         _write_png16(png, _encode_log(lin, curve, gamut, stops, cast, seed), exe)
         wav = os.path.join(d, f"{key}.wav")

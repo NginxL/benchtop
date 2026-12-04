@@ -38,7 +38,7 @@ Cinegach Studios LLC), a worldwide, non-exclusive, royalty-free, perpetual and i
 copy, store and process the footage to train, test and measure Community Models, and to publish and
 license those models under the BenchTOP Community Model License or later versions of it. Later
 versions will keep the models free for individuals and for companies under the revenue threshold.
-Seat fees from larger organizations fund bounties, training and upkeep.
+Fees from licenses granted to larger organizations fund bounties, training and upkeep.
 
 You keep ownership of your footage and can keep using it however you like.
 

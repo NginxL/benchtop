@@ -21,8 +21,8 @@ additional term wins.
   get, stay under this license, and credit "BenchTOP Community Model".
 - **Don't sell it.** No selling the model, charging for access to it, or running it as a paid API or
   inference service, unless you have a written agreement with the licensor.
-- **Big companies buy seats.** An organization with more than US $1,000,000 in annual revenue needs
-  a paid seat for each person who uses a Community Model.
+- **Big companies need permission.** An organization with more than US $1,000,000 in annual revenue
+  may not use a Community Model without a written license from the licensor (steven@cinegach.com).
 
 ## Additional terms
 
@@ -40,11 +40,13 @@ additional term wins.
    prominent attribution notice.
 
 4. **Organizations above the threshold.** An organization whose annual revenue, together with its
-   affiliates, exceeds US $1,000,000 must hold a paid seat from the licensor for each person who uses
-   a Community Model. Freelancers and companies under the threshold need no seat.
+   affiliates, exceeds US $1,000,000 may not use a Community Model, or let anyone use one for it,
+   without a separate written license from the licensor. The licensor may refuse or set terms for
+   that license. Freelancers and companies under the threshold need no license, including when they
+   work for a larger organization on their own systems.
 
-5. **Commercial integration.** To put a Community Model in a paid product or service, contact the
-   licensor through <https://github.com/sshulgach> for a commercial agreement.
+5. **Commercial integration.** To put a Community Model in a paid product or service, email
+   steven@cinegach.com for a commercial agreement.
 
 6. **Successors.** The licensor may assign this license and its rights to a company the licensor
    controls, including Cinegach Studios LLC. Your rights under this license continue unchanged.

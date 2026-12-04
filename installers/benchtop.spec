@@ -6,7 +6,8 @@ from PyInstaller.utils.hooks import collect_all
 
 root = os.path.abspath(".")
 datas = [(os.path.join(root, "benchtop", "ui"), os.path.join("benchtop", "ui")),
-         (os.path.join(root, "benchtop", "color", "rules.toml"), os.path.join("benchtop", "color"))]
+         (os.path.join(root, "benchtop", "color", "rules.toml"), os.path.join("benchtop", "color")),
+         (os.path.join(root, "benchtop", "demo_assets"), os.path.join("benchtop", "demo_assets"))]
 if os.path.isdir(os.path.join(root, "benchtop", "color", "templates")):
     datas.append((os.path.join(root, "benchtop", "color", "templates"), os.path.join("benchtop", "color", "templates")))
 binaries = []

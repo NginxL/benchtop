@@ -112,7 +112,7 @@ Prior art we build on or measure against:
 
 Two kinds of model, kept apart:
 
-- **Community Models** train on contributor footage plus CC0 and CC-BY sources. They're published under the [BenchTOP Community Model License](../MODEL_LICENSE.md): free for any footage work, no reselling, paid seats for organizations over US $1M in revenue.
+- **Community Models** train on contributor footage plus CC0 and CC-BY sources. They're published under the [BenchTOP Community Model License](../MODEL_LICENSE.md): free for any footage work, no reselling, and organizations over US $1M in revenue need written permission.
 - **Private models** train only on footage and grades the maintainers own. Contributor footage never goes into them.
 
 Training data is only data we have the rights to use:
