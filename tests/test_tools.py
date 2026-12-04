@@ -127,7 +127,7 @@ def test_doctor_free(tmp_path):
     res = tools.run("doctor", sess, "apply", {"timelineFile": src, "searchFolders": [str(tmp_path)]}, Job("d", "a"))
     assert res["relinked"] == 1
     paths = read_timeline_file(res["wrote"]).media_paths()
-    assert str(moved / "A001_C001.mov") in paths
+    assert str(moved / "A001_C001.mov").replace("\\", "/") in [x.replace("\\", "/") for x in paths]
 
 
 def test_doctor_prefers_matching_folders(tmp_path):

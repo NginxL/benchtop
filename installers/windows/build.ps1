@@ -1,5 +1,5 @@
 # Build Benchtop for Windows: a PyInstaller app folder, then BenchtopSetup.exe with Inno Setup.
-#   Requires: Python 3.10+, Inno Setup 6 (choco install innosetup)
+#   Requires: Python 3.11+, Inno Setup 6 (choco install innosetup)
 #   Run from anywhere:  powershell -ExecutionPolicy Bypass -File installers\windows\build.ps1
 $ErrorActionPreference = "Stop"
 $Root = Resolve-Path "$PSScriptRoot\..\.."
