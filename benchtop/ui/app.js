@@ -368,7 +368,7 @@
           const flags = q ? q.checks.filter((c) => c.level !== "ok").map((c) => `<div class="flag ${c.level}"><span class="dot"></span>${esc(c.check)}<span class="dim">${esc(c.note)}</span></div>`).join("") : "";
           const pick = `<select class="input small cam" data-action="cam" data-key="${esc(sh.key)}" title="${esc(sh.cameraLabel || "")}"><option value="">${sh.camera ? esc(short(sh.cameraLabel)) : "Pick camera"}</option>
               ${cams.map((c) => `<option value="${esc(c.id)}" ${S.cams[sh.key] === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>`;
-          const img = pv.after ? `<div class="ba" style="--x:50%"><img class="after" src="${fileUrl(pv.after)}" alt="Graded"><img class="before" src="${fileUrl(pv.before)}" alt="Log"><i class="wipe"></i><span class="side l">Log</span><span class="side r">Graded</span>${tag}${chip(q.status)}</div>`
+          const img = pv.after ? `<div class="ba" style="--x:50%"><img class="after" src="${fileUrl(pv.after)}" alt="Graded"><img class="before" src="${fileUrl(pv.log || pv.before)}" alt="Log"><i class="wipe"></i><span class="side l">Log</span><span class="side r">Graded</span>${tag}${chip(q.status)}</div>`
             : `<div class="ba empty-ba">${tag}<div class="hint">${esc(sh.error || "Not graded")}</div></div>`;
           const wb = g ? g.wb : [0, 0, 0];
           const nums = g ? `<div class="gnums">

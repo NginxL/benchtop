@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Auto Color shot cards: drag across a frame to wipe between log and graded, clear exposure, balance and contrast readouts, short camera names, shot and scene labels. Demo project uses photographic sample footage.
+- Auto Color shot cards: drag across a frame to wipe between the camera log as shot and the grade, clear exposure, balance and contrast readouts, short camera names, shot and scene labels. Demo project uses photographic sample footage.
 - Auto Color exposes low key shots for the key-lit subject instead of the frame average, so moody interviews keep their shadows. The gamut check now compares against the source.
 - Contributing: credit and free supporter builds for every contributor, cash bounties on labeled issues, camera and footage issue forms, the BenchTOP Community Model License for Auto Color's future trained models, and the Footage Contribution Release.
 - New brand: BenchTOP wordmark, drafted-b app icon for macOS, Windows and the browser tab, a new in-app logo, banner, social preview and screenshots. Source SVGs are in `docs/brand`.
