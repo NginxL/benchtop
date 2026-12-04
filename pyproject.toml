@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "benchtop-resolve"
+dynamic = ["version"]
+description = "Free toolkit for DaVinci Resolve: silence and filler cutter, VFX pull list, deliverables pack, media doctor. Studio and Free."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Steven Shulgach" }]
+keywords = ["davinci resolve", "video editing", "vfx", "post production", "silence removal", "fcpxml", "otio"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Multimedia :: Video :: Non-Linear Editor",
+  "Intended Audience :: End Users/Desktop",
+]
+dependencies = []
+
+[project.optional-dependencies]
+window = ["pywebview>=5.0"]
+fillers = ["faster-whisper>=1.0"]
+dev = ["pytest>=7", "playwright>=1.40", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/sshulgach/benchtop"
+Issues = "https://github.com/sshulgach/benchtop/issues"
+
+[project.scripts]
+benchtop = "benchtop.app:main"
+
+[tool.setuptools]
+packages = ["benchtop", "benchtop.timeline", "benchtop.tools"]
+
+[tool.setuptools.package-data]
+benchtop = ["ui/*", "ui/fonts/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "benchtop.__version__" }
+
+[tool.ruff]
+line-length = 130
+target-version = "py39"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+ignore = ["E501", "B008"]

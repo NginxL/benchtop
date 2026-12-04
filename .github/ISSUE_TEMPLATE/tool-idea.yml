@@ -1,0 +1,21 @@
+name: New tool idea
+description: A job editors do by hand that Benchtop could do
+labels: [tool idea]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: The job
+      description: What you do by hand today, step by step, and how long it takes.
+    validations: { required: true }
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Which Resolve do you use?
+      options: [Studio, Free, Both]
+  - type: checkboxes
+    id: build
+    attributes:
+      label: Want to build it?
+      options:
+        - label: I'd like to work on this

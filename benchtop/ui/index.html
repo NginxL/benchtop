@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="benchtop-token" content="__BENCHTOP_TOKEN__">
+  <title>Benchtop</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="aura" aria-hidden="true"></div>
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark" id="mark"></div>
+      <div class="brand-text">
+        <div class="name">Benchtop</div>
+        <div class="link-state" id="linkState"><span class="pulse"></span><span id="linkText">Connecting</span></div>
+      </div>
+    </div>
+    <nav class="tools" id="nav"></nav>
+    <div class="rail-foot">
+      <button class="ghost wide" data-action="settings" id="settingsBtn">
+        <span class="ico" id="gearIco"></span><span>Settings</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="top-actions">
+        <button class="chip" data-action="refresh" title="Reconnect to Resolve"><span class="ico" id="refreshIco"></span>Refresh</button>
+      </div>
+    </header>
+    <section class="view" id="view"></section>
+  </main>
+
+  <div class="job" id="job" hidden>
+    <div class="job-row">
+      <div class="job-text"><div class="job-title" id="jobTitle"></div><div class="job-msg mono" id="jobMsg"></div></div>
+      <button class="ghost small" data-action="cancel-job">Cancel</button>
+    </div>
+    <div class="bar"><i id="jobBar"></i></div>
+  </div>
+
+  <div class="drawer-scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true"></aside>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

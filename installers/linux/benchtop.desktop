@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Benchtop
+Comment=Free toolkit for DaVinci Resolve
+Exec=@DEST@/Benchtop
+Icon=@DEST@/icon-256.png
+Categories=AudioVideo;Video;
+Terminal=false

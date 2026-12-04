@@ -1,0 +1,37 @@
+name: Bug
+description: Something in Benchtop doesn't work
+labels: [bug]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options: [Silence cutter, VFX pull, Deliverables, Media doctor, Install / connecting, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Resolve edition
+      options: [Studio, Free, Not using Resolve (demo mode)]
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "Resolve 21.2.1, Benchtop 0.1.0, macOS 15.4"
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ..."
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot or error text
+      description: The red message in Benchtop, or a screenshot. If you can, attach the exported timeline (FCPXML/OTIO).

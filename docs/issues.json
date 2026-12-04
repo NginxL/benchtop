@@ -1,0 +1,179 @@
+[
+  {
+    "title": "Drop-frame timecode for 29.97 and 59.94",
+    "body": "Timecode is non-drop-frame everywhere. Add drop-frame support to `frames_to_tc` / `tc_to_frames` (`;` separator) and use it when a timeline or source is DF.\n\n**Done when:** round-trip tests pass for 29.97 DF and 59.94 DF, including the 10-minute rule.\n\n**Where:** `benchtop/timecode.py`, `tests/test_core.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "timecode"
+    ]
+  },
+  {
+    "title": "Burn timecode into the Review copy",
+    "body": "The Review deliverable should show record timecode in the lower third. ffmpeg's `drawtext` needs a TTF; add JetBrains Mono TTF (OFL) next to the woff2 files and use it.\n\n**Done when:** `review` output shows running TC and a test checks the filter is applied.\n\n**Where:** `benchtop/tools/deliver.py`, `benchtop/ui/fonts/`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "deliverables"
+    ]
+  },
+  {
+    "title": "Silence cutter: never cut inside protected markers",
+    "body": "Let editors protect moments (a laugh, a dramatic pause) with markers of one color. Any silence overlapping a protected marker is kept.\n\n**Done when:** a 'Protect' color picker appears in the panel and a test proves protected ranges survive.\n\n**Where:** `benchtop/tools/silence.py`, `benchtop/ui/app.js`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "silence"
+    ]
+  },
+  {
+    "title": "Silence cutter: J/L audio overlap option",
+    "body": "Add an option to keep N frames of audio past each video cut so jump cuts sound smoother (Studio mode, separate audio items).\n\n**Where:** `benchtop/tools/silence.py`, `benchtop/resolve_bridge.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "silence"
+    ]
+  },
+  {
+    "title": "Silence cutter: cut every track together (Studio)",
+    "body": "Today the cut timeline is built from the dialogue track's media. Carry B-roll on V2+ and music on A2+ across, trimmed to the new timing.\n\n**Where:** `benchtop/tools/silence.py`, `benchtop/resolve_bridge.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "silence"
+    ]
+  },
+  {
+    "title": "Filler engine: try Parakeet through sherpa-onnx",
+    "body": "Offer NVIDIA Parakeet TDT 0.6B v2 (CC-BY-4.0, via sherpa-onnx, Apache-2.0) as a second filler backend and compare how many 'um'/'uh' each catches on the same clip.\n\n**Where:** `benchtop/tools/fillers.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "fillers"
+    ]
+  },
+  {
+    "title": "Warn about speed-ramped clips",
+    "body": "Retimed clips are analyzed at source speed. Detect them in Studio mode and show a warning row instead of cutting them.\n\n**Where:** `benchtop/resolve_bridge.py`, `benchtop/tools/silence.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "silence"
+    ]
+  },
+  {
+    "title": "VFX pull: keep shot codes from marker names",
+    "body": "If a marker is named like a shot code (`SH045`, `VFX_120`), use that code instead of numbering it.\n\n**Done when:** mixed named/unnamed markers number correctly and named codes are kept.\n\n**Where:** `benchtop/tools/vfx_pull.py`, `tests/test_tools.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "vfx"
+    ]
+  },
+  {
+    "title": "VFX pull: PDF pull sheet",
+    "body": "Add a PDF next to `pull_sheet.html`. Rendering the HTML with the pywebview window or a small PDF library are both fine; keep the dark-on-screen / light-on-paper look.\n\n**Where:** `benchtop/tools/vfx_pull.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "vfx"
+    ]
+  },
+  {
+    "title": "VFX pull: ALE export for Avid houses",
+    "body": "Write an Avid Log Exchange file with the same shots, timecodes and notes as the CSV.\n\n**Where:** `benchtop/tools/vfx_pull.py`, `benchtop/timeline/`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "vfx"
+    ]
+  },
+  {
+    "title": "Deliverables: save your own presets",
+    "body": "Let people add a preset (name, size, bitrate, container) from the panel and keep it between launches.\n\n**Where:** `benchtop/tools/deliver.py`, `benchtop/ui/app.js`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "deliverables"
+    ]
+  },
+  {
+    "title": "Deliverables: YouTube chapters from markers",
+    "body": "Write `chapters.txt` (`0:00 Intro` format) from timeline markers of a chosen color.\n\n**Where:** `benchtop/tools/deliver.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "deliverables"
+    ]
+  },
+  {
+    "title": "Deliverables: burn in captions from an SRT",
+    "body": "Optional SRT input; burn captions into the social versions with a clean default style.\n\n**Where:** `benchtop/tools/deliver.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "deliverables"
+    ]
+  },
+  {
+    "title": "Media doctor: match renamed files by duration and timecode",
+    "body": "When names changed (camera card re-wrapped), match offline clips by duration + start timecode using `media.probe`.\n\n**Where:** `benchtop/tools/doctor.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "doctor"
+    ]
+  },
+  {
+    "title": "Media doctor: export the missing list as CSV",
+    "body": "One button in the results to save name, last known path and drive for everything still missing.\n\n**Where:** `benchtop/tools/doctor.py`, `benchtop/ui/app.js`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "doctor"
+    ]
+  },
+  {
+    "title": "Keyboard shortcuts: Cmd/Ctrl+Enter runs the main action",
+    "body": "Enter runs Analyze, Cmd/Ctrl+Enter runs the primary button of the open tool. Show the shortcut in the button tooltip.\n\n**Where:** `benchtop/ui/app.js`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "hub"
+    ]
+  },
+  {
+    "title": "Translate the hub (Spanish, Portuguese, German)",
+    "body": "Move UI strings into `benchtop/ui/i18n/en.json` and add one more language. Resolve has a huge non-English user base.\n\n**Where:** `benchtop/ui/app.js`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "hub",
+      "i18n"
+    ]
+  },
+  {
+    "title": "Homebrew cask",
+    "body": "Add a cask so Mac users can `brew install --cask benchtop`. Needs a release URL with a stable file name.\n\n**Where:** `installers/macos/`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "packaging"
+    ]
+  },
+  {
+    "title": "winget manifest",
+    "body": "Publish BenchtopSetup.exe to winget.\n\n**Where:** `installers/windows/`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "packaging"
+    ]
+  },
+  {
+    "title": "Flatpak or AppImage for Linux",
+    "body": "Package the Linux build so it runs on more distros without the install script.\n\n**Where:** `installers/linux/`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "help wanted",
+      "packaging"
+    ]
+  },
+  {
+    "title": "Windows: test file dialogs with non-English paths",
+    "body": "Check that pickers and relinking work with paths like `D:\\M\u00e9dias\\D\u00eda 2\\clip.mov`, and fix any encoding issue.\n\n**Where:** `benchtop/dialogs.py`, `benchtop/tools/doctor.py`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "windows"
+    ]
+  },
+  {
+    "title": "Docs: 60-second video of the Free round trip",
+    "body": "Record Export > Benchtop > Import in Resolve Free and add it to the README.\n\n**Where:** `README.md`\n\nNew here? See CONTRIBUTING.md. Demo mode (`python -m benchtop --demo`) is enough to work on this.",
+    "labels": [
+      "good first issue",
+      "docs"
+    ]
+  }
+]

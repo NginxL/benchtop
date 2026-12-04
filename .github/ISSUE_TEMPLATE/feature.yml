@@ -1,0 +1,20 @@
+name: Improvement
+description: Make an existing tool better
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options: [Silence cutter, VFX pull, Deliverables, Media doctor, The hub, Other]
+    validations: { required: true }
+  - type: textarea
+    id: job
+    attributes:
+      label: What are you trying to get done?
+      description: The job, not the feature. "Deliver a 6-second bumper for every cut" beats "add presets".
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: How you'd like it to work

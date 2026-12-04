@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and show-and-tell
+    url: https://github.com/sshulgach/benchtop/discussions
+    about: How-tos, workflows, and what you made with Benchtop
