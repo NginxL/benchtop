@@ -21,19 +21,21 @@ def _frac(mask: np.ndarray) -> float:
 def check(shot: ShotProfile, g: ShotGrade, rules: dict, mode: str) -> dict:
     q = rules.get("qc", {})
     chain = g.chain()
-    src_clip = out_clip = src_crush = out_crush = oog = 0.0
+    src_clip = out_clip = src_crush = out_crush = oog = src_oog = 0.0
     greys = []
     for wk in _work(shot, g.working):
-        sd, _ = S.display_rec709(wk, g.working)
+        sd, sg = S.display_rec709(wk, g.working)
         od, og = S.display_rec709(chain.apply(wk), g.working)
         src_clip += _frac(np.any(sd >= 0.995, axis=-1))
         out_clip += _frac(np.any(od >= 0.995, axis=-1))
         src_crush += _frac(np.all(sd <= 0.004, axis=-1))
         out_crush += _frac(np.all(od <= 0.004, axis=-1))
         oog += _frac(og)
-        greys.append(float(np.median(od @ np.array([0.2126, 0.7152, 0.0722]))))
+        src_oog += _frac(sg)
+        lum = (od @ np.array([0.2126, 0.7152, 0.0722])).ravel()
+        greys.append(float(np.percentile(lum, float(rules.get("balance", {}).get("low_key_anchor_pct", 98))) if g.low_key else np.median(lum)))
     n = max(1, len(shot.frames))
-    src_clip, out_clip, src_crush, out_crush, oog = (v / n for v in (src_clip, out_clip, src_crush, out_crush, oog))
+    src_clip, out_clip, src_crush, out_crush, oog, src_oog = (v / n for v in (src_clip, out_clip, src_crush, out_crush, oog, src_oog))
     grey = float(np.median(greys)) if greys else 0.0
     checks: List[dict] = []
 
@@ -46,11 +48,16 @@ def check(shot: ShotProfile, g: ShotGrade, rules: dict, mode: str) -> dict:
     tol = float(q.get("crush_tolerance", 0.005))
     lvl = "fail" if out_crush - src_crush > tol * 4 else "warn" if out_crush - src_crush > tol else "ok"
     add("Shadows", lvl, round(out_crush * 100, 2), f"{out_crush * 100:.1f}% crushed (source {src_crush * 100:.1f}%)")
-    lvl = "warn" if oog > float(q.get("gamut_warn", 0.02)) else "ok"
-    add("Gamut", lvl, round(oog * 100, 2), f"{oog * 100:.1f}% outside Rec.709")
-    lo, hi = float(q.get("grey_low", 0.33)), float(q.get("grey_high", 0.55))
-    lvl = "ok" if lo <= grey <= hi else "warn"
-    add("Exposure", lvl, round(grey, 3), f"Middle at {grey * 100:.0f}% of display")
+    lvl = "warn" if oog - src_oog > float(q.get("gamut_warn", 0.02)) else "ok"
+    add("Gamut", lvl, round(oog * 100, 2), f"{oog * 100:.1f}% outside Rec.709 (source {src_oog * 100:.1f}%)")
+    if g.low_key:
+        lo, hi = float(q.get("key_low", 0.42)), float(q.get("key_high", 0.78))
+        lvl = "ok" if lo <= grey <= hi else "warn"
+        add("Exposure", lvl, round(grey, 3), f"Low key kept, subject at {grey * 100:.0f}% of display")
+    else:
+        lo, hi = float(q.get("grey_low", 0.33)), float(q.get("grey_high", 0.55))
+        lvl = "ok" if lo <= grey <= hi else "warn"
+        add("Exposure", lvl, round(grey, 3), f"Middle at {grey * 100:.0f}% of display")
     if g.nr != "off":
         if mode == "free":
             add("Noise", "warn", round(shot.noise_cv10, 2), f"Noise {shot.noise_cv10:.1f}: {g.nr} NR recommended (Resolve Studio)")

@@ -108,7 +108,10 @@ hints = ["rec709", "rec.709", "bt709", "bt.709"]
 target_grey = 0.18            # scene-linear value the shot's average should land on
 exposure_strength = 0.8       # 1 = correct fully; lower keeps some of the original intent
 max_exposure_stops = 2.0
-low_key_limit_stops = 1.0     # most a mostly dark shot (night, low key) gets brightened
+low_key_dark_fraction = 0.45  # share of very dark pixels that makes a shot low key (night, moody interview)
+low_key_anchor_pct = 98       # low key shots are exposed from this percentile of brightness: the key-lit subject, above it only practicals
+low_key_target = 0.18         # scene-linear level for that lit subject: at grey keeps a moody key
+low_key_limit_stops = 1.0     # most a low key shot is moved either way
 wb_strength = 0.85
 max_wb_stops = 1.0
 
@@ -133,11 +136,13 @@ medium = { 8 = 3.2, 10 = 4.6, 12 = 5.4 }
 [qc]
 clip_tolerance = 0.005        # extra fraction of clipped pixels allowed over the source
 crush_tolerance = 0.005
-gamut_warn = 0.02
+gamut_warn = 0.02             # extra fraction outside Rec.709 allowed over the source
 match_warn_de = 4.0
 match_fail_de = 8.0
 grey_low = 0.33               # display level of the shot's average outside this range: warning
 grey_high = 0.55
+key_low = 0.30                # low key shots: display level of the lit subject outside this range: warning
+key_high = 0.70
 
 # ----------------------------------------------------------------------------- outputs
 [[output]]

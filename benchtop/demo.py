@@ -64,7 +64,7 @@ def _speechy_wav(path: str, seconds: float, seed: int, rate: int = 16000) -> Non
         w.writeframes(bytes(frames))
 
 
-DEMO_VERSION = "5"   # bump when the sample media changes, so old demo folders regenerate
+DEMO_VERSION = "7"   # bump when the sample media changes, so old demo folders regenerate
 
 
 def _blur(img: np.ndarray, r: int = 2) -> np.ndarray:
@@ -175,9 +175,9 @@ def make_sample_media(force: bool = False) -> dict:
         force = True
     # name, scene, curve, gamut, exposure error (stops), colour cast, camera description, audio seed
     specs = {
-        "interview_a": ("Interview_CamA_0412.mp4", "interview", "slog3", "sgamut3cine", -0.8, (1.16, 1.0, 0.8),
+        "interview_a": ("Interview_CamA_0412.mp4", "interview", "slog3", "sgamut3cine", 0.35, (1.12, 1.0, 0.84),
                         "Sony FX6 S-Log3 S-Gamut3.Cine", 11),
-        "interview_b": ("Interview_CamA_0413.mp4", "interview", "slog3", "sgamut3cine", 0.45, (0.9, 1.0, 1.14),
+        "interview_b": ("Interview_CamA_0413.mp4", "interview", "slog3", "sgamut3cine", -0.35, (0.92, 1.0, 1.1),
                         "Sony FX6 S-Log3 S-Gamut3.Cine", 12),
         "broll": ("Broll_Street_0412.mp4", "exterior", "dlog", "dgamut", -0.4, (0.95, 1.08, 0.95),
                   "DJI Mavic 3 Cine D-Log D-Gamut", 13),

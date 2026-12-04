@@ -130,6 +130,23 @@ def test_balance_and_match_pull_a_scene_together():
     assert set(grades["a"].nodes) == {"BALANCE", "CONTRAST", "MATCH"}
 
 
+def test_low_key_shot_is_exposed_for_its_subject_not_brightened():
+    rules = R.load()
+    y = np.full((90, 160, 3), 0.004)                 # moody studio: mostly near-black
+    y[10:80, 60:100] = 0.012                         # dark sweater and background
+    y[15:30, 70:90] = [0.20, 0.16, 0.13]             # key-lit face at about grey
+    y[20:24, 20:24] = 2.0                            # a practical lamp
+    lin = S.apply_matrix(S.matrix("rec709", "sgamut3cine"), y)
+    s = ShotProfile(key="k", name="k", path="x", rec_in=0, rec_out=48)
+    s.frames = [np.clip(S.CURVES["slog3"][1](lin), 0, 1)] * 2
+    s.camera = next(c for c in rules["camera"] if c["id"] == "sony-slog3-cine")
+    s.bit_depth = 10
+    g = balance(s, rules, "davinci")
+    assert g.low_key and abs(g.exposure_stops) < 0.4                   # an average-based exposure would push it up 2 stops
+    exp = next(c for c in check(s, g, rules, "studio")["checks"] if c["check"] == "Exposure")
+    assert exp["level"] == "ok"
+
+
 def test_qc_flags_a_grade_that_clips():
     rules = R.load()
     s = _shot("a", 0.0, (1, 1, 1), 0, rules)

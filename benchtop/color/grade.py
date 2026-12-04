@@ -35,6 +35,7 @@ class ShotGrade:
     match_stops: List[float] = field(default_factory=lambda: [0.0, 0.0, 0.0])
     nodes: Dict[str, CDL] = field(default_factory=dict)
     notes: List[str] = field(default_factory=list)
+    low_key: bool = False
 
     def chain(self) -> CDL:
         return combine([self.nodes[k] for k in ("BALANCE", "CONTRAST", "MATCH") if k in self.nodes])
@@ -42,7 +43,7 @@ class ShotGrade:
     def to_dict(self) -> dict:
         return {"key": self.key, "working": self.working, "nr": self.nr, "exposure": round(self.exposure_stops, 2),
                 "wb": [round(x, 2) for x in self.wb_stops], "contrast": round(self.slope, 3),
-                "match": [round(x, 2) for x in self.match_stops], "notes": self.notes,
+                "match": [round(x, 2) for x in self.match_stops], "notes": self.notes, "lowKey": self.low_key,
                 "nodes": {k: v.to_dict() for k, v in self.nodes.items()}}
 
 
@@ -72,11 +73,18 @@ def balance(shot: ShotProfile, rules: dict, working: str, strength: float = 1.0)
     yc = np.clip(y, max(lo, 1e-5), max(hi, 2e-5))
     mid = float(np.exp(np.mean(np.log(yc))))
     target = float(b.get("target_grey", 0.18))
-    stops = np.log2(target / max(mid, 1e-5)) * float(b.get("exposure_strength", 0.8)) * strength
+    gain = float(b.get("exposure_strength", 0.8)) * strength
     dark = float(np.mean(y < target / 8))
-    if dark > 0.45 and stops > 0:
-        stops = min(stops, float(b.get("low_key_limit_stops", 1.0)))
-        g.notes.append("Mostly dark shot: brightening limited to keep it low key")
+    if dark > float(b.get("low_key_dark_fraction", 0.45)):
+        # low key: expose for the lit subject, not the average, so the shadows stay where they were put
+        g.low_key = True
+        anchor = float(np.percentile(y, float(b.get("low_key_anchor_pct", 98))))
+        stops = np.log2(float(b.get("low_key_target", 0.18)) / max(anchor, 1e-5)) * gain
+        klim = float(b.get("low_key_limit_stops", 1.0))
+        stops = float(np.clip(stops, -klim, klim))
+        g.notes.append("Low key: exposed for the lit subject, shadows kept")
+    else:
+        stops = np.log2(target / max(mid, 1e-5)) * gain
     lim = float(b.get("max_exposure_stops", 2.0))
     if abs(stops) >= lim:
         g.notes.append(f"Exposure correction capped at {lim:g} stops")
