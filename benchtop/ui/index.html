@@ -10,7 +10,7 @@
 </head>
 <body>
   <div class="aura" aria-hidden="true"></div>
-  <aside class="rail">
+  <header class="topbar">
     <div class="brand">
       <div class="mark" id="mark"></div>
       <div class="brand-text">
@@ -18,21 +18,14 @@
         <div class="link-state" id="linkState"><span class="pulse"></span><span id="linkText">Connecting</span></div>
       </div>
     </div>
-    <nav class="tools" id="nav"></nav>
-    <div class="rail-foot">
-      <button class="ghost wide" data-action="settings" id="settingsBtn">
-        <span class="ico" id="gearIco"></span><span>Settings</span>
-      </button>
+    <nav class="capsule" id="nav" aria-label="Tools"></nav>
+    <div class="top-actions">
+      <button class="icon-btn" data-action="refresh" title="Reconnect to Resolve" aria-label="Reconnect to Resolve"><span class="ico" id="refreshIco"></span></button>
+      <button class="icon-btn" data-action="settings" id="settingsBtn" title="Settings" aria-label="Settings"><span class="ico" id="gearIco"></span></button>
     </div>
-  </aside>
+  </header>
 
   <main class="main">
-    <header class="top">
-      <div class="crumbs" id="crumbs"></div>
-      <div class="top-actions">
-        <button class="chip" data-action="refresh" title="Reconnect to Resolve"><span class="ico" id="refreshIco"></span>Refresh</button>
-      </div>
-    </header>
     <section class="view" id="view"></section>
   </main>
 

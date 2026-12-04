@@ -398,8 +398,8 @@
   // ------------------------------------------------------------------ render
   function renderNav() {
     const order = ["silence", "vfx", "deliver", "doctor", "color"];
-    $("#nav").innerHTML = order.map((k, i) => `<button class="tool-btn ${state.tool === k ? "on" : ""}" data-action="tool" data-tool="${k}">
-      <span class="tile">${I[k]}</span><span class="label">${TOOLS[k].title}</span><span class="kbd">${i + 1}</span></button>`).join("");
+    $("#nav").innerHTML = order.map((k, i) => `<button class="tool-btn ${state.tool === k ? "on" : ""}" data-action="tool" data-tool="${k}" title="${TOOLS[k].title} · ${i + 1}" aria-current="${state.tool === k ? "page" : "false"}">
+      <span class="tile">${I[k]}</span><span class="label">${TOOLS[k].title}</span></button>`).join("");
   }
   function renderTop() {
     const st = state.status;
@@ -408,15 +408,17 @@
     ls.className = "link-state " + (st.mode === "free" ? "file" : "live");
     $("#linkText").textContent = st.mode === "studio" ? "Live · Studio" : st.mode === "demo" ? "Demo project" : "File mode";
     const chip = `<span class="mode-chip ${st.mode}">${st.mode === "studio" ? "Studio" : st.mode === "demo" ? "Demo" : "Free"}</span>`;
-    $("#crumbs").innerHTML = live()
+    const cr = $("#crumbs");
+    if (!cr) return;
+    cr.innerHTML = live()
       ? `${chip}<b>${esc(st.project || "No project")}</b><span class="sep">/</span><b>${esc(st.timeline || "No timeline")}</b>${st.fps ? `<span class="mono faint">${esc(st.fps)} fps</span>` : ""}`
       : `${chip}<span>${st.resolveRunning ? "Resolve is open" : st.resolveInstalled ? "Resolve isn't open" : "Working with timeline files"}</span>`;
   }
   function render() {
     renderNav();
-    renderTop();
     const t = TOOLS[state.tool];
-    $("#view").innerHTML = `<div class="view-in">${connectionBanner()}<h1 class="tool-title"><span class="tile">${I[state.tool]}</span>${t.title}</h1>${t.view()}</div>`;
+    $("#view").innerHTML = `<div class="view-in">${connectionBanner()}<div class="view-head"><h1 class="tool-title"><span class="tile">${I[state.tool]}</span>${t.title}</h1><div class="crumbs" id="crumbs"></div></div>${t.view()}</div>`;
+    renderTop();
     roll();
     if (t.after) t.after();
   }
