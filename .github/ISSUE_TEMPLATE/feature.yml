@@ -6,7 +6,7 @@ body:
     id: tool
     attributes:
       label: Tool
-      options: [Silence cutter, VFX pull, Deliverables, Media doctor, The hub, Other]
+      options: [Silence cutter, VFX pull, Deliverables, Media doctor, Auto Color, The hub, Other]
     validations: { required: true }
   - type: textarea
     id: job

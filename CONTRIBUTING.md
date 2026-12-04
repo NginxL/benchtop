@@ -2,6 +2,12 @@
 
 Thanks for helping. You don't need Resolve Studio to work on Benchtop: demo mode runs every tool for real against a stand-in project on generated sample media.
 
+## What you get
+
+- **Credit.** Every merged PR, camera profile and footage contribution puts you in the README's contributors list and the release notes.
+- **Supporter builds free for life.** Signed, auto-updating builds are the paid tier. Anyone with a merged PR or accepted footage gets them free, for good.
+- **Bounties.** Issues labeled [💎 Bounty](https://github.com/sshulgach/benchtop/issues?q=is%3Aopen+label%3A%22%F0%9F%92%8E+Bounty%22) pay cash when your PR is merged, through Algora. The amount is on the issue. Comment `/attempt` before you start so two people don't race the same one.
+
 ## Setup (five minutes)
 
 ```bash
@@ -19,6 +25,12 @@ The UI is plain HTML, CSS and JS in `benchtop/ui/` with no build step. Edit, rel
 ## Adding a camera to Auto Color
 
 Cameras live in `benchtop/color/rules.toml`, not in Python. Add a `[[camera]]` entry with its log curve, gamut and the words that identify it in file names or metadata, then add a line to `test_camera_detection` in `tests/test_color.py`. A new log curve also needs its formula in `benchtop/color/spaces.py` and its 18% grey value in the `GREY` table of the same test file.
+
+Open a [camera issue](https://github.com/sshulgach/benchtop/issues/new?template=camera.yml) first and link the manufacturer's curve document. A short clip from the camera, ideally with a color chart in frame, lets us check the math. Clips sent for testing are only used to test.
+
+## Footage for the Community Models
+
+Auto Color's learned models train on footage people choose to give. Read the [Footage Contribution Release](FOOTAGE_RELEASE.md), then open a [footage issue](https://github.com/sshulgach/benchtop/issues/new?template=footage.yml); a maintainer replies with a private upload link. Your footage trains only the free Community Models under the [Community Model License](MODEL_LICENSE.md), never the maintainers' private models.
 
 ## How Benchtop is put together
 

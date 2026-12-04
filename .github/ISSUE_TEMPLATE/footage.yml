@@ -1,0 +1,33 @@
+name: Contribute footage
+description: Help train the free Community Models for color
+title: "Footage: "
+labels: [auto-color, footage]
+body:
+  - type: markdown
+    attributes:
+      value: Read the [Footage Contribution Release](https://github.com/sshulgach/benchtop/blob/main/FOOTAGE_RELEASE.md) first. Once this issue is open, a maintainer replies with a private upload link. Don't attach footage here.
+  - type: input
+    id: name
+    attributes:
+      label: Full legal name
+      description: Typing your name here is your signature on the release.
+    validations: { required: true }
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit
+      description: Your name, a handle, or a company. Leave blank to use your GitHub username.
+  - type: textarea
+    id: footage
+    attributes:
+      label: What you're sending
+      description: Cameras, log formats, roughly how many clips and minutes, and whether graded versions or LUTs come with it.
+    validations: { required: true }
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Release
+      options:
+        - label: I've read the Footage Contribution Release v1.0 and agree to it, and everything I confirm in it is true.
+          required: true
+        - label: Small stills from my footage may appear in documentation and test results.

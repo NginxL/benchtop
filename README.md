@@ -107,7 +107,7 @@ ffmpeg comes inside the app. Nothing else to install.
 
 ## FAQ
 
-**Is it free?** Yes, MIT licensed. No account, no telemetry, nothing uploaded.
+**Is it free?** Yes. The app is MIT licensed, with no account, no telemetry and nothing uploaded. Auto Color's trained Community Models, when they ship, are free for any footage work, paid jobs included, under the [Community Model License](MODEL_LICENSE.md).
 
 **Why a separate window instead of a panel inside Resolve?** In-app script UIs (UIManager and Workflow Integrations) need Studio, and Free 21.1 has no Python scripting. A separate window works for both editions. It opens from Workspace › Scripts › Benchtop.
 
@@ -133,7 +133,14 @@ pytest                              # needs ffmpeg on PATH
 
 A new tool is one Python module and one panel. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it, and demo mode means you don't need Resolve Studio to work on Benchtop. Issues labeled [good first issue](https://github.com/sshulgach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22) are scoped to an evening.
 
-Auto Color's next steps are learned models trained on licensed footage. The [plan](docs/auto-color-plan.md) lists where ML engineers and colorists can help, and cameras are added in a [plain rules file](benchtop/color/rules.toml).
+Auto Color's next step is a set of free Community Models trained on footage from the people who use it. [Add your camera](https://github.com/sshulgach/benchtop/issues/new?template=camera.yml) or [contribute footage](https://github.com/sshulgach/benchtop/issues/new?template=footage.yml); the [plan](docs/auto-color-plan.md) lists where ML engineers and colorists can help.
+
+Every contributor gets credit here and free supporter builds for life. Issues labeled 💎 Bounty pay cash on merge.
+
+### Contributors
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- ALL-CONTRIBUTORS-LIST:END -->
 
 ## Credits
 

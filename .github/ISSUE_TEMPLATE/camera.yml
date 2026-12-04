@@ -1,0 +1,31 @@
+name: Add or request a camera
+description: Get your camera's log format into Auto Color
+title: "Camera: "
+labels: [auto-color, camera]
+body:
+  - type: input
+    id: camera
+    attributes:
+      label: Camera and log format
+      placeholder: Canon C70, Canon Log 2 / Cinema Gamut
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Manufacturer's log curve document
+      description: Link to the white paper or technical note with the curve formula and gamut primaries.
+  - type: dropdown
+    id: role
+    attributes:
+      label: What can you do?
+      options:
+        - I'll add it myself (rules.toml entry, curve formula, test)
+        - I can send a short test clip, ideally with a color chart
+        - Both
+        - I'm only requesting it
+    validations: { required: true }
+  - type: textarea
+    id: hints
+    attributes:
+      label: How the files identify the camera
+      description: File name pattern, or what `ffprobe` shows in the metadata. Helps detection.

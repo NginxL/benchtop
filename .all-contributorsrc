@@ -1,0 +1,18 @@
+{
+  "projectName": "benchtop",
+  "projectOwner": "sshulgach",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": ["README.md"],
+  "imageSize": 64,
+  "commit": false,
+  "commitConvention": "none",
+  "contributorsPerLine": 7,
+  "linkToUsage": false,
+  "types": {
+    "footage": { "symbol": "🎞️", "description": "Footage" },
+    "camera": { "symbol": "📷", "description": "Camera profile" },
+    "color": { "symbol": "🎨", "description": "Color science" }
+  },
+  "contributors": []
+}

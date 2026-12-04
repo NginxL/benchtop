@@ -110,13 +110,18 @@ Prior art we build on or measure against:
 
 ## Data rules
 
+Two kinds of model, kept apart:
+
+- **Community Models** train on contributor footage plus CC0 and CC-BY sources. They're published under the [BenchTOP Community Model License](../MODEL_LICENSE.md): free for any footage work, no reselling, paid seats for organizations over US $1M in revenue.
+- **Private models** train only on footage and grades the maintainers own. Contributor footage never goes into them.
+
 Training data is only data we have the rights to use:
 
-- Footage and grades the maintainers own.
+- Contributor footage under the [Footage Contribution Release](../FOOTAGE_RELEASE.md), which covers ownership, people on camera and client approval.
 - CC0 and CC-BY sources, with attribution.
-- Contributor footage, with written permission from the rights holder. Client footage doesn't qualify unless the client agrees.
+- For private models, footage and grades the maintainers own.
 
-Not used: MIT-Adobe FiveK (research-only license) or any dataset cut from commercial films. Every source is logged with its license in `DATASETS.md` before it's used.
+Not used: MIT-Adobe FiveK (research-only license) or any dataset cut from commercial films. Every source is logged with its license in [DATASETS.md](../DATASETS.md) before it's used.
 
 ## Compute
 
