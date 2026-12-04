@@ -21,7 +21,9 @@ from .timecode import tc_to_frames, to_fps
 
 def data_dir() -> str:
     system = platform.system()
-    if system == "Darwin":
+    if os.environ.get("BENCHTOP_DATA_DIR"):
+        base = os.environ["BENCHTOP_DATA_DIR"]
+    elif system == "Darwin":
         base = os.path.expanduser("~/Library/Application Support/Benchtop")
     elif system == "Windows":
         base = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Benchtop")

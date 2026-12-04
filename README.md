@@ -8,12 +8,13 @@
   <a href="https://github.com/sshulgach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img alt="Good first issues" src="https://img.shields.io/github/issues/sshulgach/benchtop/good%20first%20issue?color=4fe0a6&label=good%20first%20issues"></a>
 </p>
 
-Benchtop is one app with four tools for the jobs editors either pay a monthly plugin for or do by hand:
+Benchtop is one app with five tools for the jobs editors either pay a monthly plugin for or do by hand:
 
 - **Silence and filler cutter.** Finds dead air (and "um", "uh") in your dialogue and builds a tightened timeline. Your original timeline is never touched.
 - **VFX pull list.** Turns markers into shot codes, source timecode with handles, a CSV, an EDL, a printable pull sheet with thumbnails, and the plates.
 - **Deliverables pack.** One master in. Web, vertical, 4:5, square, review copy, WAV, MP3 and a poster frame out, all named the same way.
 - **Media doctor.** Finds offline media, tells you which drive isn't plugged in, searches your folders, and relinks.
+- **Auto Color** (preview). Reads each shot's camera and log curve, balances and matches it, and checks it before you see it, on nodes labeled by what they do.
 
 It works live with **Resolve Studio**, and with **Resolve Free** through timeline files. Resolve 21.1 moved Python scripting to Studio; Benchtop's Free mode doesn't need it.
 
@@ -82,6 +83,16 @@ ffmpeg comes inside the app. Nothing else to install.
 - Optional matching across formats (an `.mxf` for a missing `.mov`).
 - Studio relinks in place. Free writes `<timeline> - Relinked.fcpxml` to import.
 
+### Auto Color (preview)
+
+<img src="docs/images/color.png" alt="Auto Color with before and after previews and QC results" width="100%">
+
+- Detects the camera from file names, metadata and Resolve's camera fields: Sony S-Log3, ARRI LogC3 and LogC4, Panasonic V-Log, Canon Log 3, Blackmagic Film Gen 5, RED Log3G10, Apple Log, DJI D-Log, Fujifilm F-Log2, Nikon N-Log, or Rec.709. Pick it yourself when the metadata is missing.
+- Grades in DaVinci Wide Gamut / Intermediate or ACEScct. Exposure and white balance go on `BALANCE`, contrast on `CONTRAST`, scene matching on `MATCH`, each as plain CDL values you can change.
+- Checks every shot before you see it: clipped highlights, crushed shadows, out-of-gamut colour, exposure, noise and how close it sits to the rest of its scene. A shot that fails gets one automatic retry, then a flag.
+- Studio grades on a new color version, "Benchtop Auto Color", so your original grade is one click away. Free gets one LUT per shot, an ASC CDL collection and a report with before and after frames.
+- The rules are a plain file, [`rules.toml`](benchtop/color/rules.toml): add a camera or change a threshold without touching code. The roadmap is in the [Auto Color plan](docs/auto-color-plan.md).
+
 ## Studio and Free
 
 | | Studio (live) | Free (timeline files) |
@@ -92,6 +103,7 @@ ffmpeg comes inside the app. Nothing else to install.
 | VFX plates | Rendered by Resolve | Cut from camera files by ffmpeg |
 | Deliverables | Can render the master for you | From the master you rendered |
 | Media doctor | Relinks the media pool | Relinked timeline to import |
+| Auto Color | Grades a new color version, labeled nodes | Per-shot LUTs, CDLs and a QC report |
 
 ## FAQ
 
@@ -121,7 +133,7 @@ pytest                              # needs ffmpeg on PATH
 
 A new tool is one Python module and one panel. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it, and demo mode means you don't need Resolve Studio to work on Benchtop. Issues labeled [good first issue](https://github.com/sshulgach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22) are scoped to an evening.
 
-Next up is **Auto Color**: camera-aware base grades on labeled nodes with a QC report. The [plan](docs/auto-color-plan.md) lists where ML engineers and colorists can help.
+Auto Color's next steps are learned models trained on licensed footage. The [plan](docs/auto-color-plan.md) lists where ML engineers and colorists can help, and cameras are added in a [plain rules file](benchtop/color/rules.toml).
 
 ## Credits
 

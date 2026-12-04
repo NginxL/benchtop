@@ -30,14 +30,15 @@
     vfx: { p: { source: "markers", markerColor: "Red", clipColor: "Orange", track: 2, handles: 8, prefix: "SH", startNumber: 10, step: 10, digits: 3, plates: "none", outputDir: "" }, file: "", result: null, action: null },
     deliver: { p: { masterMode: "file", masterFile: "", presets: ["web_1080", "vertical", "square", "wav"], reframe: "blur", title: "", version: 1, pattern: "{title}_{deliverable}_{size}_v{version}", loudness: false, outputDir: "" }, result: null, action: null },
     doctor: { p: { searchFolders: null, allowOtherFormats: false }, file: "", result: null, action: null, picks: {}, skip: {} },
+    color: { p: { working: "davinci", strength: 1, match: true, outputDir: "" }, file: "", result: null, applied: null, action: null, cams: {} },
   };
   try {
     const saved = JSON.parse(localStorage.getItem("benchtop.params") || "{}");
-    for (const k of ["silence", "vfx", "deliver", "doctor"]) if (saved[k]) Object.assign(state[k].p, saved[k]);
+    for (const k of ["silence", "vfx", "deliver", "doctor", "color"]) if (saved[k]) Object.assign(state[k].p, saved[k]);
   } catch (e) { /* first run */ }
   const persist = () => {
     try {
-      localStorage.setItem("benchtop.params", JSON.stringify({ silence: state.silence.p, vfx: state.vfx.p, deliver: state.deliver.p, doctor: state.doctor.p }));
+      localStorage.setItem("benchtop.params", JSON.stringify({ silence: state.silence.p, vfx: state.vfx.p, deliver: state.deliver.p, doctor: state.doctor.p, color: state.color.p }));
       localStorage.setItem("benchtop.tool", state.tool);
     } catch (e) { /* storage can be unavailable */ }
   };
@@ -327,6 +328,61 @@
         return out;
       },
     },
+
+    color: {
+      title: "Auto Color",
+      view() {
+        const S = state.color, p = S.p, r = S.result, a = S.applied;
+        const cams = (state.meta && state.meta.tools.color && state.meta.tools.color.cameras) || [];
+        const left = `
+          ${sourceCard("color")}
+          <div class="card" style="margin-top:10px"><h3>Working space</h3>${seg("color.working", p.working, [["davinci", "DWG / Intermediate"], ["acescct", "ACEScct"]])}</div>
+          <div class="card"><h3>Correction</h3>
+            ${slider("color.strength", p.strength, 0.5, 1, 0.05, "Strength", "")}
+            <div class="field"><label>Match shots in a scene</label>${toggle("color.match", p.match)}</div>
+          </div>
+          ${live() ? "" : `<div class="card"><h3>Save to</h3>${folderRow("color.outputDir", p.outputDir, "Next to the timeline file")}</div>`}
+          <div class="actions pin">
+            <button class="btn" data-action="run" data-tool="color" data-run="analyze"><span class="ico">${I.scan}</span>Analyze</button>
+            <button class="btn primary" data-action="run" data-tool="color" data-run="apply" ${r && r.graded ? "" : "disabled"}><span class="ico">${I.color}</span>${live() ? "Grade" : "Export LUTs"}</button>
+          </div>`;
+        if (!r) return `<div class="layout"><div>${left}</div><div>${empty("color", "Analyze to see each shot's base grade before it touches Resolve")}</div></div>`;
+        const nodes = ["NR", "INPUT CST", "BALANCE", "CONTRAST", "MATCH", "SKIN", "LOOK", "COLORIST", "OUTPUT CST"];
+        const set = new Set(["INPUT CST", "BALANCE", "CONTRAST", "MATCH", "OUTPUT CST"]);
+        const strip = `<div class="nodes">${nodes.map((n, i) => `<div class="node ${set.has(n) ? "on" : ""}"><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(n)}</div>`).join("")}</div>
+          ${r.template ? "" : `<div class="hint" style="margin-top:8px">Template not installed yet: Studio gets one LUT per shot on node 01 until it is.</div>`}`;
+        let done = "";
+        if (a && S.action === "apply") {
+          done = a.version
+            ? doneCard(`Graded ${a.applied} shot${a.applied === 1 ? "" : "s"} on version “${a.version}”`, a.wrote, a.labeled ? `${a.labeled} on labeled nodes` : "Switch versions in the Color page to compare with your original", true)
+            : doneCard(`LUTs and report for ${a.applied} shots`, a.wrote, "Open “How to apply.txt” in that folder", true);
+          done += (a.warnings || []).map((w) => `<div class="banner info"><span class="ico">${I.info}</span><div class="grow">${esc(w)}</div></div>`).join("");
+        }
+        const chip = (st) => `<span class="qc ${st}">${st === "ok" ? "Pass" : st === "warn" ? "Check" : "Fix"}</span>`;
+        const sign = (x) => (x > 0 ? "+" : "") + Number(x).toFixed(2);
+        const cards = r.shots.map((sh) => {
+          const g = sh.grade, q = sh.qc, pv = sh.previews || {};
+          const flags = q ? q.checks.filter((c) => c.level !== "ok").map((c) => `<div class="flag ${c.level}">${esc(c.check)} · ${esc(c.note)}</div>`).join("") : "";
+          const pick = `<select class="input small" data-action="cam" data-key="${esc(sh.key)}"><option value="">${sh.camera ? "Camera: " + esc(sh.cameraLabel) : "Pick camera"}</option>
+              ${cams.map((c) => `<option value="${esc(c.id)}" ${S.cams[sh.key] === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}</select>`;
+          const img = pv.after ? `<div class="ba"><img class="after" src="${fileUrl(pv.after)}" alt="Graded"><img class="before" src="${fileUrl(pv.before)}" alt="Before"><span class="key">${esc(sh.key)}</span>${chip(q.status)}</div>`
+            : `<div class="ba empty-ba"><span class="key">${esc(sh.key)}</span><div class="hint">${esc(sh.error || "Not graded")}</div></div>`;
+          return `<div class="shot cshot">${img}<div class="meta"><div class="t">${esc(sh.name)}</div>
+            ${g ? `<div class="mono dim">EXP ${sign(g.exposure)} · WB ${g.wb.map(sign).join(" ")} · CON ${Number(g.contrast).toFixed(2)}${g.nr !== "off" ? " · NR " + esc(g.nr) : ""}</div>` : ""}
+            ${flags}<div style="margin-top:8px">${pick}</div></div></div>`;
+        }).join("");
+        const right = `${done}<div class="stats">${stat("Graded", r.graded, "accent")}${stat("Scenes", r.scenes)}${stat("Pass", r.status.ok)}${stat("Check", r.status.warn + r.status.fail)}</div>
+          <div class="card" style="margin-top:10px"><h3>Nodes · ${esc(r.working)}</h3>${strip}</div>
+          <div class="card" style="margin-top:10px"><div class="shots">${cards}</div><div class="hint" style="margin-top:10px">Hover a shot to see it before.</div></div>`;
+        return `<div class="layout"><div>${left}</div><div>${right}</div></div>`;
+      },
+      params() {
+        const S = state.color, p = S.p;
+        const out = { working: p.working, strength: p.strength, match: p.match, cameras: S.cams, outputDir: p.outputDir };
+        if (!live()) out.timelineFile = S.file;
+        return out;
+      },
+    },
   };
 
   function fileRow(bind, value, label, types) {
@@ -341,7 +397,7 @@
 
   // ------------------------------------------------------------------ render
   function renderNav() {
-    const order = ["silence", "vfx", "deliver", "doctor"];
+    const order = ["silence", "vfx", "deliver", "doctor", "color"];
     $("#nav").innerHTML = order.map((k, i) => `<button class="tool-btn ${state.tool === k ? "on" : ""}" data-action="tool" data-tool="${k}">
       <span class="tile">${I[k]}</span><span class="label">${TOOLS[k].title}</span><span class="kbd">${i + 1}</span></button>`).join("");
   }
@@ -452,7 +508,8 @@
     setTimeout(hideJob, j.state === "done" ? 450 : 0);
     if (j.state === "done") {
       if (TOOLS[tool]) {
-        state[tool].result = j.result;
+        if (tool === "color" && action === "apply") state.color.applied = j.result;
+        else { state[tool].result = j.result; if (tool === "color") state.color.applied = null; }
         state[tool].action = action;
         if (tool === "doctor" && action === "scan") { state.doctor.picks = {}; state.doctor.skip = {}; }
         if (state.tool === tool) render();
@@ -551,7 +608,7 @@
     else if (a === "pick-timeline") {
       const tool = el.dataset.tool;
       const { path } = await api("pick", { kind: "file", title: "Choose the timeline you exported from Resolve", types: ["fcpxml", "otio", "xml"] }).catch((e) => (toast(e.message), {}));
-      if (path) { for (const k of ["silence", "vfx", "doctor"]) state[k].file = path; state[tool].result = null; render(); }
+      if (path) { for (const k of ["silence", "vfx", "doctor", "color"]) state[k].file = path; state[tool].result = null; render(); }
     }
     else if (a === "pick-file") {
       const types = (el.dataset.types || "").split(",").filter(Boolean);
@@ -590,6 +647,11 @@
   document.addEventListener("change", (ev) => {
     const el = ev.target.closest('[data-action="pick-cand"]');
     if (el) state.doctor.picks[el.dataset.path] = el.value;
+    const cam = ev.target.closest('[data-action="cam"]');
+    if (cam) {
+      if (cam.value) state.color.cams[cam.dataset.key] = cam.value; else delete state.color.cams[cam.dataset.key];
+      toast("Analyze again to use that camera", true);
+    }
   });
 
   document.addEventListener("input", (ev) => {
@@ -626,7 +688,7 @@
   document.addEventListener("keydown", (ev) => {
     if (ev.target.matches("input, select, textarea")) return;
     const n = Number(ev.key);
-    if (n >= 1 && n <= 4) { state.tool = ["silence", "vfx", "deliver", "doctor"][n - 1]; persist(); render(); }
+    if (n >= 1 && n <= 5) { state.tool = ["silence", "vfx", "deliver", "doctor", "color"][n - 1]; persist(); render(); }
     if (ev.key === "Escape") closeSettings();
   });
   $("#scrim").addEventListener("click", closeSettings);

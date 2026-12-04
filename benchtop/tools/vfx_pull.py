@@ -145,7 +145,7 @@ def run(session, action: str, params: dict, job: Job) -> dict:
         thumb = os.path.join(out, "thumbs", f"{r['shot']}.jpg")
         r["thumb"] = f"thumbs/{r['shot']}.jpg" if media.have_ffmpeg() and media.grab_frame(r["path"], mid, thumb) else ""
 
-    for pr, r in zip(preview, rows):
+    for pr, r in zip(preview, rows, strict=False):
         pr["thumb"] = os.path.join(out, r["thumb"]) if r.get("thumb") else ""
     _write_csv(os.path.join(out, f"{_safe(title)}_pull_list.csv"), rows)
     write_edl(os.path.join(out, f"{_safe(title)}_vfx_pull.edl"), f"{title} VFX PULL",

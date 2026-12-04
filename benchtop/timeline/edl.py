@@ -27,6 +27,7 @@ def write_edl(out_path: str, title: str, events: Iterable[dict], fps) -> str:
             lines.append(f"* LOC: {frames_to_tc(e['rec_in'], fps)} YELLOW  {e['shot']}")
         if e.get("note"):
             lines.append(f"* COMMENT: {e['note']}")
+        lines.extend(e.get("comments", []))
         lines.append("")
     with open(out_path, "w", encoding="utf-8", newline="\r\n") as f:
         f.write("\n".join(lines))

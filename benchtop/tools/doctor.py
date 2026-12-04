@@ -103,7 +103,7 @@ def score(original: str, candidate: str) -> int:
     a = original.replace("\\", "/").lower().split("/")[::-1]
     b = candidate.replace("\\", "/").lower().split("/")[::-1]
     n = 0
-    for x, y in zip(a, b):
+    for x, y in zip(a, b, strict=False):
         if x != y:
             break
         n += 1

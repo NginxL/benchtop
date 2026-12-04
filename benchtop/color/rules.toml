@@ -1,0 +1,145 @@
+# Auto Color rulebook.
+#
+# Plain settings a colorist can change without touching Python. Benchtop reads this file, then
+# rules.toml in its data folder if you made one there (your values win), so updates never wipe
+# your changes.
+
+[working]
+# davinci = DaVinci Wide Gamut / Intermediate, acescct = ACEScct (AP1)
+default = "davinci"
+
+# ----------------------------------------------------------------------------- cameras
+# First match wins, so specific entries go first. A hint matches when every word in it appears
+# in the clip's file name, its metadata, or Resolve's camera fields (case ignored).
+
+[[camera]]
+id = "sony-slog3-cine"
+label = "Sony S-Log3 / S-Gamut3.Cine"
+curve = "slog3"
+gamut = "sgamut3cine"
+hints = ["s-log3 cine", "slog3 cine", "s-gamut3.cine", "sgamut3cine"]
+
+[[camera]]
+id = "sony-slog3"
+label = "Sony S-Log3 / S-Gamut3"
+curve = "slog3"
+gamut = "sgamut3"
+hints = ["s-log3", "slog3"]
+
+[[camera]]
+id = "arri-logc4"
+label = "ARRI LogC4 / AWG4"
+curve = "logc4"
+gamut = "awg4"
+hints = ["logc4", "log c4", "logc 4", "alexa 35", "alexa35", "awg4"]
+
+[[camera]]
+id = "arri-logc3"
+label = "ARRI LogC3 / AWG3"
+curve = "logc3"
+gamut = "awg3"
+hints = ["logc3", "log c3", "logc", "log c", "alexa", "awg3"]
+
+[[camera]]
+id = "panasonic-vlog"
+label = "Panasonic V-Log / V-Gamut"
+curve = "vlog"
+gamut = "vgamut"
+hints = ["v-log", "vlog", "v-gamut"]
+
+[[camera]]
+id = "canon-clog3"
+label = "Canon Log 3 / Cinema Gamut"
+curve = "clog3"
+gamut = "cinemagamut"
+hints = ["c-log3", "clog3", "canon log 3", "canon log3"]
+
+[[camera]]
+id = "bmd-film5"
+label = "Blackmagic Film Gen 5"
+curve = "bmdfilm5"
+gamut = "bmdwg5"
+hints = ["film gen 5", "film gen5", "blackmagic film", "bmd film"]
+
+[[camera]]
+id = "red-log3g10"
+label = "RED Log3G10 / REDWideGamutRGB"
+curve = "log3g10"
+gamut = "redwg"
+hints = ["log3g10", "redwidegamut", "red wide gamut"]
+
+[[camera]]
+id = "apple-log"
+label = "Apple Log"
+curve = "applelog"
+gamut = "rec2020"
+hints = ["apple log", "applelog"]
+
+[[camera]]
+id = "dji-dlog"
+label = "DJI D-Log / D-Gamut"
+curve = "dlog"
+gamut = "dgamut"
+hints = ["d-log", "dlog", "d-gamut"]
+
+[[camera]]
+id = "fuji-flog2"
+label = "Fujifilm F-Log2"
+curve = "flog2"
+gamut = "rec2020"
+hints = ["f-log2", "flog2"]
+
+[[camera]]
+id = "nikon-nlog"
+label = "Nikon N-Log"
+curve = "nlog"
+gamut = "rec2020"
+hints = ["n-log", "nlog"]
+
+[[camera]]
+id = "rec709"
+label = "Rec.709 video"
+curve = "rec709"
+gamut = "rec709"
+hints = ["rec709", "rec.709", "bt709", "bt.709"]
+
+# ----------------------------------------------------------------------------- balance
+[balance]
+target_grey = 0.18            # scene-linear value the shot's average should land on
+exposure_strength = 0.8       # 1 = correct fully; lower keeps some of the original intent
+max_exposure_stops = 2.0
+low_key_limit_stops = 1.0     # most a mostly dark shot (night, low key) gets brightened
+wb_strength = 0.85
+max_wb_stops = 1.0
+
+[contrast]
+target_spread_stops = 6.5     # p5..p95 luminance spread a natural base grade aims for
+strength = 0.35
+min_slope = 0.9
+max_slope = 1.15
+
+[match]
+group_delta_e = 9.0           # shots this close (after balance) count as one scene
+strength = 0.7
+max_offset_stops = 0.5
+
+# ----------------------------------------------------------------------------- noise
+# Measured on flat areas of the source, in 10-bit code values (sigma).
+[noise]
+light = { 8 = 1.6, 10 = 2.4, 12 = 2.8 }
+medium = { 8 = 3.2, 10 = 4.6, 12 = 5.4 }
+
+# ----------------------------------------------------------------------------- QC
+[qc]
+clip_tolerance = 0.005        # extra fraction of clipped pixels allowed over the source
+crush_tolerance = 0.005
+gamut_warn = 0.02
+match_warn_de = 4.0
+match_fail_de = 8.0
+grey_low = 0.33               # display level of the shot's average outside this range: warning
+grey_high = 0.55
+
+# ----------------------------------------------------------------------------- outputs
+[[output]]
+id = "rec709-g24"
+label = "Rec.709 Gamma 2.4"

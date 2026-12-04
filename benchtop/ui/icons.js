@@ -16,6 +16,7 @@
     silence: s(`<path d="M3 10.5v3M6 7.5v9M9 9.5v5"/><path d="M15 9.5v5M18 6v12M21 10.5v3"/><path d="M12 3.5v3M12 10.5v3M12 17.5v3" opacity=".5"/>`),
     vfx: s(`<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.2l1.25 3.55L16.8 12l-3.55 1.25L12 16.8l-1.25-3.55L7.2 12l3.55-1.25z" fill="currentColor" stroke="none"/>`),
     deliver: s(`<rect x="2.5" y="6.5" width="11" height="7.5" rx="1.6"/><rect x="15.5" y="3.5" width="6" height="11" rx="1.6"/><rect x="5" y="16.5" width="5" height="5" rx="1.3"/><path d="M13.5 19h7M18 16.5l2.5 2.5-2.5 2.5"/>`),
+    color: s(`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 3.5v6M19.36 16.25l-5.1-2.95M4.64 16.25l5.1-2.95"/>`),
     doctor: s(`<path d="M10.2 14.6l-1.9 1.9a3.3 3.3 0 0 1-4.7-4.7l2.6-2.6a3.3 3.3 0 0 1 4.7 0"/><path d="M13.8 9.4l1.9-1.9a3.3 3.3 0 0 1 4.7 4.7l-2.6 2.6a3.3 3.3 0 0 1-4.7 0"/><path d="M8.6 12h1.6l1.1-2 1.6 4 1.1-2h1.4"/>`),
 
     gear: s(`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>`),
@@ -56,6 +57,12 @@
       <rect x="76" y="20" width="26" height="46" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
       <rect x="30" y="78" width="26" height="26" rx="6" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
       <path d="M66 90h30M88 82l8 8-8 8" stroke="url(#ga)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`),
+    color: art(`<circle cx="34" cy="50" r="17" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+      <circle cx="60" cy="50" r="17" fill="rgba(255,255,255,.03)" stroke="url(#ga)" stroke-width="2.5"/>
+      <circle cx="86" cy="50" r="17" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+      <circle cx="64" cy="45" r="3.5" fill="url(#ga)"/>
+      ${[0,1,2,3,4].map((i)=>`<rect x="${16+i*18}" y="84" width="14" height="10" rx="3" fill="${i===2?"url(#ga)":"rgba(255,255,255,.06)"}" stroke="rgba(255,255,255,.12)"/>`).join("")}
+      <path d="M30 89h4M48 89h4M66 89h4M84 89h4" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>`),
     doctor: art(`<path d="M50 70l-9 9a14 14 0 0 1-20-20l12-12a14 14 0 0 1 20 0" stroke="rgba(255,255,255,.25)" stroke-width="5" stroke-linecap="round"/>
       <path d="M70 50l9-9a14 14 0 0 1 20 20L87 73a14 14 0 0 1-20 0" stroke="url(#ga)" stroke-width="5" stroke-linecap="round"/>
       <path d="M44 60h8l5-10 7 20 5-10h8" stroke="url(#ga)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`),

@@ -1,6 +1,6 @@
 # Auto Color: plan
 
-Status: planned, not built. Help wanted, see [Who we need](#who-we-need).
+Status: AC-0 is built (`benchtop/color/`, `benchtop/tools/autocolor.py`) and passes its tests against a mock Resolve. It has not yet run against real Resolve Studio 21.2; see [To verify](#to-verify-in-resolve-212). Help wanted, see [Who we need](#who-we-need).
 
 Auto Color reads each shot, picks the right color pipeline for the camera and the delivery, builds a labeled node tree in Resolve, and checks the result before you see it. It produces a correct, matched base grade and a QC report in minutes. A colorist finishes from there; Auto Color doesn't claim to replace one.
 
@@ -29,7 +29,7 @@ Output: one shot profile (JSON) per clip, shown in the panel so you can see what
 
 ## 2 Decide
 
-A rulebook, in YAML so colorists can extend it without touching Python:
+A rulebook, `benchtop/color/rules.toml`, so colorists can extend it without touching Python. Your own `rules.toml` in Benchtop's data folder overrides it and survives updates:
 
 | Decision | Rule source |
 | --- | --- |
@@ -59,9 +59,20 @@ Resolve's scripting API can read node labels but can't set them. So the labels l
 
 Everything stays editable: CDL values sit in the primaries, the look is a LUT on its own node you can dial back with key output gain, and nothing is baked.
 
-**Studio:** applied live to the timeline, with an undo snapshot taken first (`GrabStill` of every shot's current grade).
+**Studio:** applied live, on a new color version of each clip named "Benchtop Auto Color", so the original grade stays on Version 1. Without the template installed, each shot gets one LUT on node 01 that carries the whole chain.
 
-**Free:** no scripting, so Benchtop writes a folder per timeline: the labeled templates as `.drx` stills to import into the Gallery, one `.cube` per shot, a CDL file, and a step-by-step sheet. Slower, same result.
+**Free:** no scripting, so Benchtop writes a folder per timeline: one `.cube` per shot (input, grade and output in one), each shot's grade alone as a working-space LUT, the input and output LUTs, an ASC CDL collection (`.ccc`), an EDL carrying the CDLs as `*ASC_SOP` comments, the templates if installed, the QC report and a step-by-step sheet.
+
+### Making the template
+
+The API can't label nodes, so the labeled tree comes from a still made once in Resolve Studio:
+
+1. On any clip, build nine serial nodes and label them, in order: `NR`, `INPUT CST`, `BALANCE`, `CONTRAST`, `MATCH`, `SKIN`, `LOOK`, `COLORIST`, `OUTPUT CST`. Leave them empty.
+2. Grab a still, right-click it in the Gallery, **Export**, and save it as `Benchtop AC0.drx`.
+3. For the noise variants, set Temporal and Spatial NR on node 01 (light, then medium), and export `Benchtop AC0 NR Light.drx` and `Benchtop AC0 NR Medium.drx`.
+4. Put the files in `benchtop/color/templates/` (to ship them) or in Benchtop's data folder under `autocolor/templates/` (just for you).
+
+Benchtop reads the labels back after applying the still, so the node order can change as long as the labels stay.
 
 ## 4 Check
 
@@ -115,7 +126,7 @@ Users need no GPU; inference runs on CPU. Training runs on rented GPUs (L40S cla
 
 | | Ships | ML |
 | --- | --- | --- |
-| AC-0 | Perceive, rulebook, labeled templates, v0 balance, QC report | No |
+| AC-0 | Perceive, rulebook, labeled templates, v0 balance, QC report. **Built.** | No |
 | AC-1 | Model A replaces v0 balance when it wins the blind test | Yes |
 | AC-2 | Look templates library, reference-still match (Model B) | Yes |
 | AC-3 | Train on your own grades | Yes |
@@ -125,8 +136,10 @@ How a milestone counts as done: on held-out projects, lower ΔE2000 to the real 
 
 ## To verify in Resolve 21.2
 
-- `SetClipProperty("Input Color Space", …)` under Resolve color management and ACES.
-- `ApplyGradeFromDRX` keeps node labels, and `SetCDL` and `SetLUT` hit the expected nodes after it.
+- `AddVersion` and `LoadVersionByName` on timeline items, and that `ApplyGradeFromDRX` on the new version keeps the node labels for `GetNodeLabel` to read.
+- `SetCDL` and `SetLUT` land on the expected nodes after that, with absolute LUT paths (Benchtop calls `RefreshLUTList` afterwards).
+- Video versus full levels: Benchtop reads frames as Resolve shows them with data levels on Auto. Each log curve's 18% grey should land where the camera maker says once it's through Benchtop's input LUT; check against Resolve's own CST on a grey card.
+- Color-managed projects: Benchtop leaves input and output to Resolve and only writes the CDLs. Confirm the working space it assumes matches the timeline color space.
 - Free: importing `.drx` stills into the Gallery and applying them.
 
 ## Who we need

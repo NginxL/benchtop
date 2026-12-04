@@ -32,3 +32,18 @@ The window is a native web view (pywebview) when available, otherwise a Chromium
 ## Demo mode
 
 `python -m benchtop --demo` generates three clips (speech-like audio with real pauses, gradient video, embedded timecode) and builds a `MockResolve` project on them. Every tool runs its real code path. The screenshots and the README GIF come from `scripts/screenshots.py` and `scripts/demo_video.py`.
+
+## Auto Color
+
+`benchtop/color/` is the whole pipeline, with no Resolve calls in it:
+
+| Stage | Module | Output |
+| --- | --- | --- |
+| Perceive | `perceive.py` | A `ShotProfile`: camera from the rulebook, bit depth, 8 sampled frames, noise in 10-bit code values |
+| Decide and build | `grade.py` | A `ShotGrade`: CDLs for `BALANCE`, `CONTRAST`, `MATCH`, and the NR level |
+| Check | `qc.py` | Pass, check or fix per shot, measured on the sampled frames through the preview display transform |
+| Files | `build.py`, `cdl.py` | Input, output and per-shot `.cube` LUTs, `.ccc`, previews |
+
+`spaces.py` holds the camera curves, gamuts (with Bradford adaptation), the two working spaces and the preview display transform. Rec.709 sources decode through the exact inverse of that display transform, so an untouched Rec.709 clip comes back unchanged.
+
+`tools/autocolor.py` runs the stages and hands the result to `Live.apply_auto_color` (Studio) or writes the export folder (Free). The analysis is cached per timeline, so **Grade** reuses what **Analyze** showed.

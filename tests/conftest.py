@@ -17,10 +17,14 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     monkeypatch.setenv("APPDATA", str(tmp_path / "data"))
     monkeypatch.setenv("BENCHTOP_DEMO_DIR", str(tmp_path / "demo"))
+    monkeypatch.setenv("BENCHTOP_DATA_DIR", str(tmp_path / "data" / "benchtop"))
+    monkeypatch.delenv("BENCHTOP_TEMPLATE_DIR", raising=False)
     import benchtop.demo
     import benchtop.media
+    import benchtop.tools.autocolor
     benchtop.media.find_tool.cache_clear()
     benchtop.demo._LIVE = None
+    benchtop.tools.autocolor._LAST.clear()
     yield
 
 

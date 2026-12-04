@@ -6,6 +6,7 @@ benchtop/resolve_bridge.py makes. If you add a call there, add it here.
 """
 from __future__ import annotations
 
+import json
 import os
 import uuid
 from typing import Dict, List, Optional
@@ -23,6 +24,39 @@ class MockMediaPoolItem:
         props = {"File Path": self.path, "FPS": self.fps, "Frames": str(self.frames),
                  "Start TC": self.start_tc, "Clip Name": self.GetName()}
         return props if key is None else props.get(key, "")
+
+    def GetMetadata(self, key: Optional[str] = None):
+        meta = getattr(self, "metadata", {}) or {}
+        return dict(meta) if key is None else meta.get(key, "")
+
+
+class MockGraph:
+    """A clip's node graph. A mock .drx is a JSON file: {"labels": ["NR", "INPUT CST", ...]}."""
+
+    def __init__(self):
+        self.labels = [""]
+        self.luts: Dict[int, str] = {}
+
+    def GetNumNodes(self):
+        return len(self.labels)
+
+    def GetNodeLabel(self, i):
+        return self.labels[i - 1] if 1 <= i <= len(self.labels) else ""
+
+    def SetLUT(self, i, path):
+        if not (1 <= i <= len(self.labels)) or not os.path.isfile(path):
+            return False
+        self.luts[i] = path
+        return True
+
+    def ApplyGradeFromDRX(self, path, mode=0):
+        try:
+            with open(path, encoding="utf-8") as f:
+                self.labels = list(json.load(f)["labels"])
+        except (OSError, ValueError, KeyError):
+            return False
+        self.luts = {}
+        return True
 
 
 class MockTimelineItem:
@@ -49,6 +83,43 @@ class MockTimelineItem:
 
     def GetClipColor(self):
         return self.color
+
+    # color: versions, each with its own node graph and CDLs
+    def _versions(self):
+        if not hasattr(self, "versions"):
+            self.versions = {"Version 1": {"graph": MockGraph(), "cdl": {}}}
+            self.current_version = "Version 1"
+        return self.versions
+
+    def AddVersion(self, name, kind=0):
+        v = self._versions()
+        if name in v:
+            return False
+        v[name] = {"graph": MockGraph(), "cdl": {}}
+        return True
+
+    def LoadVersionByName(self, name, kind=0):
+        if name not in self._versions():
+            return False
+        self.current_version = name
+        return True
+
+    def GetVersionNameList(self, kind=0):
+        return list(self._versions())
+
+    def GetNodeGraph(self, layer=1):
+        return self._versions()[self.current_version]["graph"]
+
+    def SetCDL(self, cdl):
+        v = self._versions()[self.current_version]
+        idx = int(cdl.get("NodeIndex", 0))
+        if not 1 <= idx <= v["graph"].GetNumNodes():
+            return False
+        v["cdl"][idx] = dict(cdl)
+        return True
+
+    def SetLUT(self, idx, path):
+        return self.GetNodeGraph().SetLUT(idx, path)
 
 
 class MockTimeline:
@@ -171,6 +242,13 @@ class MockProject:
 
     def GetName(self):
         return self.name
+
+    def GetSetting(self, key=None):
+        settings = {"colorScienceMode": getattr(self, "color_mode", "davinciYRGB")}
+        return settings if key is None else settings.get(key, "")
+
+    def RefreshLUTList(self):
+        return True
 
     def GetMediaPool(self):
         return self.pool

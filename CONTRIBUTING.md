@@ -16,6 +16,10 @@ No ffmpeg? `brew install ffmpeg`, `winget install ffmpeg`, or `sudo apt install 
 
 The UI is plain HTML, CSS and JS in `benchtop/ui/` with no build step. Edit, reload the window.
 
+## Adding a camera to Auto Color
+
+Cameras live in `benchtop/color/rules.toml`, not in Python. Add a `[[camera]]` entry with its log curve, gamut and the words that identify it in file names or metadata, then add a line to `test_camera_detection` in `tests/test_color.py`. A new log curve also needs its formula in `benchtop/color/spaces.py` and its 18% grey value in the `GREY` table of the same test file.
+
 ## How Benchtop is put together
 
 ```
@@ -26,6 +30,7 @@ benchtop/
   resolve_bridge.py   every Resolve API call lives here
   mock_resolve.py     stand-in for Resolve's API (tests and demo mode)
   timeline/           the timeline model, plus FCPXML, OTIO and EDL readers/writers
+  color/              Auto Color: camera curves and gamuts, rulebook (rules.toml), balance, QC, LUT writers
   tools/              one module per tool
   ui/                 the hub: index.html, app.css, app.js, icons.js
 ```

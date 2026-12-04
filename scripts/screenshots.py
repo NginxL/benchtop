@@ -15,7 +15,7 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "images")
+OUT = os.environ.get("SHOT_OUT") or os.path.join(ROOT, "docs", "images")
 W, H = 1320, 860
 
 
@@ -89,6 +89,12 @@ async def main(chrome: str | None):
             await tool("doctor")
             await run("doctor", "scan")
             await pg.screenshot(path=os.path.join(OUT, "doctor.png"))
+
+            await tool("color")
+            await run("color", "analyze")
+            await pg.screenshot(path=os.path.join(OUT, "color.png"))
+            await run("color", "apply")
+            await pg.screenshot(path=os.path.join(OUT, "color-applied.png"))
 
             await pg.click('[data-action="settings"]')
             await pg.wait_for_timeout(700)

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Auto Color (AC-0): reads each shot's camera and log curve, balances exposure and white balance, sets a gentle contrast, matches shots within a scene, and checks clipping, crushed blacks, gamut, exposure, noise and scene match before you see it. Studio grades on a new color version with labeled nodes (or one LUT per shot until the template is installed). Free gets per-shot LUTs, an ASC CDL collection and a QC report. Rulebook in `benchtop/color/rules.toml`.
+- Cameras: Sony S-Log3, ARRI LogC3 and LogC4, Panasonic V-Log, Canon Log 3, Blackmagic Film Gen 5, RED Log3G10, Apple Log, DJI D-Log, Fujifilm F-Log2, Nikon N-Log, Rec.709.
+- Demo project now uses generated S-Log3 and D-Log footage.
+
 ## 0.1.0
 
 First public release.

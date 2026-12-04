@@ -258,6 +258,63 @@ class Live:
         except Exception:  # noqa: BLE001
             return False
 
+    # ------------------------------------------------------------------ color
+    def color_managed(self) -> bool:
+        """True when the project uses Resolve color management (RCM or ACES), so Resolve owns input/output."""
+        try:
+            mode = str(self.project.GetSetting("colorScienceMode") or "")
+        except Exception:  # noqa: BLE001
+            return False
+        return "managed" in mode.lower() or "aces" in mode.lower()
+
+    def refresh_luts(self) -> None:
+        try:
+            self.project.RefreshLUTList()
+        except Exception:  # noqa: BLE001
+            pass
+
+    def apply_auto_color(self, item, plan: dict) -> dict:
+        """Put an Auto Color plan on one timeline item, in its own color version.
+
+        plan: version (name), template (.drx or None), cdls {label: CDL}, luts {label: path},
+              fallback_lut / fallback_cdl for when no template is installed.
+        """
+        name = plan["version"]
+        if not _call(item, "LoadVersionByName", name, 0):
+            _call(item, "AddVersion", name, 0)
+            _call(item, "LoadVersionByName", name, 0)
+        graph = _call(item, "GetNodeGraph")
+        template = plan.get("template")
+        if template and graph is not None:
+            applied = _call(graph, "ApplyGradeFromDRX", template, 0)
+            if not applied:
+                tl = self.timeline_obj()
+                applied = _call(tl, "ApplyGradeFromDRX", template, 0, item)
+            graph = _call(item, "GetNodeGraph") or graph
+            labels = {}
+            for i in range(1, int(_call(graph, "GetNumNodes") or 0) + 1):
+                lab = str(_call(graph, "GetNodeLabel", i) or "").strip().upper()
+                if lab:
+                    labels[lab] = i
+            if applied and "BALANCE" in labels:
+                set_ok = 0
+                for label, cdl in plan.get("cdls", {}).items():
+                    if label in labels and _call(item, "SetCDL", cdl.resolve_args(labels[label])):
+                        set_ok += 1
+                for label, path in plan.get("luts", {}).items():
+                    if path and label in labels:
+                        if not _call(graph, "SetLUT", labels[label], path):
+                            _call(item, "SetLUT", labels[label], path)
+                return {"labeled": True, "nodes": len(labels), "cdls": set_ok}
+        # no template: one node carries the whole thing
+        lut = plan.get("fallback_lut")
+        if lut:
+            if not (graph is not None and _call(graph, "SetLUT", 1, lut)):
+                _call(item, "SetLUT", 1, lut)
+        elif plan.get("fallback_cdl") is not None:
+            _call(item, "SetCDL", plan["fallback_cdl"].resolve_args(1))
+        return {"labeled": False, "nodes": 1}
+
     # ------------------------------------------------------------------ rendering
     def render_range(self, name: str, target_dir: str, mark_in: int, mark_out: int, fmt: str, codec: str,
                      extra: Optional[dict] = None) -> str:
@@ -321,6 +378,17 @@ def _source_start(item) -> int:
         except Exception:  # noqa: BLE001
             continue
     return 0
+
+
+def _call(obj, method: str, *args):
+    """Call a Resolve API method that may not exist in this build; None when it doesn't or fails."""
+    fn = getattr(obj, method, None) if obj is not None else None
+    if fn is None:
+        return None
+    try:
+        return fn(*args)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _safe(fn, default):

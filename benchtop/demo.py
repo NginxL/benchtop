@@ -13,6 +13,8 @@ import struct
 import subprocess
 import wave
 
+import numpy as np
+
 from . import media
 from .mock_resolve import demo_resolve
 from .resolve_bridge import Live
@@ -62,44 +64,158 @@ def _speechy_wav(path: str, seconds: float, seed: int, rate: int = 16000) -> Non
         w.writeframes(bytes(frames))
 
 
+DEMO_VERSION = "4"   # bump when the sample media changes, so old demo folders regenerate
+
+
+def _blur(img: np.ndarray, r: int = 2) -> np.ndarray:
+    k = 2 * r + 1
+    p = np.pad(img, ((r, r), (r, r), (0, 0)), mode="edge")
+    c = np.cumsum(np.cumsum(p, axis=0), axis=1)
+    c = np.pad(c, ((1, 0), (1, 0), (0, 0)))
+    return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+
+
+def _ellipse(h, w, cx, cy, rx, ry):
+    yy, xx = np.mgrid[0:h, 0:w]
+    return ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+
+
+def _interview_scene(h: int = 720, w: int = 1280, seed: int = 1) -> np.ndarray:
+    """A scene-linear Rec.709 interview set: wall, window, practical lamp, bookshelf, a person."""
+    rnd = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
+    wall = (0.05 + 0.06 * (1 - yy)) * (1 - 0.35 * (xx - 0.55) ** 2)
+    img = wall[..., None] * np.array([1.0, 0.9, 0.78])
+    lamp = np.exp(-(((xx - 0.86) * 4.2) ** 2 + ((yy - 0.26) * 3.2) ** 2))
+    img += lamp[..., None] * np.array([0.5, 0.36, 0.2])
+    img[_ellipse(h, w, 0.86 * w, 0.26 * h, 26, 26)] = [6.0, 4.6, 3.0]
+    img[80:430, 60:330] = np.array([2.2, 2.45, 2.85]) * (0.8 + 0.2 * yy[80:430, 60:330, None])
+    for x0 in (60, 190, 322):
+        img[80:430, x0:x0 + 8] = [0.03, 0.028, 0.025]
+    img[250:258, 60:330] = [0.03, 0.028, 0.025]
+    img[255:650, 930:1230] = [0.035, 0.028, 0.022]
+    for row in (265, 395, 525):
+        x = 940
+        while x < 1215:
+            bw = int(rnd.integers(14, 34))
+            col = rnd.choice([[0.16, 0.05, 0.04], [0.05, 0.09, 0.16], [0.18, 0.15, 0.08], [0.06, 0.12, 0.06], [0.2, 0.2, 0.19]])
+            img[row + int(rnd.integers(0, 20)):row + 120, x:x + bw] = np.array(col) * rnd.uniform(0.6, 1.2)
+            x += bw + 3
+    img[560:720, 80:420] = [0.06, 0.035, 0.02]
+    img[_ellipse(h, w, 210, 520, 120, 90)] = [0.04, 0.10, 0.03]
+    img[470:720, 500:820] = [0.035, 0.05, 0.09]
+    img[_ellipse(h, w, 660, 480, 170, 70)] = [0.035, 0.05, 0.09]
+    img[380:470, 625:695] = [0.2, 0.12, 0.085]
+    face = _ellipse(h, w, 660, 315, 80, 102)
+    key = np.clip(1.25 - (xx - 0.47) * 3.2, 0.55, 1.35)[..., None]
+    img = np.where(face[..., None], np.array([0.34, 0.205, 0.15]) * key, img)
+    img[_ellipse(h, w, 660, 238, 92, 52) & (yy * h < 252)] = [0.03, 0.02, 0.015]
+    return np.clip(_blur(img, 1), 0, None)
+
+
+def _exterior_scene(h: int = 720, w: int = 1280) -> np.ndarray:
+    """A scene-linear dusk street from a drone: bright sky, dark buildings, street lights."""
+    yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]
+    sky = (0.32 + 0.9 * (1 - yy) ** 2)[..., None] * np.array([0.7, 0.72, 0.95]) + (0.5 * np.exp(-((yy - 0.42) * 6) ** 2))[..., None] * np.array([1.0, 0.55, 0.25])
+    img = sky
+    rnd = np.random.default_rng(7)
+    x = 0
+    while x < w:
+        bw = int(rnd.integers(60, 160))
+        top = int(rnd.integers(int(0.32 * h), int(0.6 * h)))
+        img[top:, x:x + bw] = np.array([0.035, 0.032, 0.04]) * rnd.uniform(0.6, 1.4)
+        for wy in range(top + 14, h - 140, 26):
+            for wx in range(x + 10, x + bw - 12, 22):
+                if rnd.random() < 0.35:
+                    img[wy:wy + 10, wx:wx + 9] = np.array([1.2, 0.9, 0.5]) * rnd.uniform(0.4, 1.0)
+        x += bw + int(rnd.integers(4, 18))
+    img[int(0.8 * h):, :] = np.array([0.05, 0.05, 0.055]) * (0.8 + 0.4 * xx[int(0.8 * h):, :, None])
+    for lx in range(80, w, 210):
+        img[_ellipse(h, w, lx, int(0.78 * h), 6, 6)] = [8.0, 6.0, 3.5]
+    return np.clip(_blur(img, 1), 0, None)
+
+
+def _encode_log(lin709: np.ndarray, curve: str, gamut: str, stops: float, cast, seed: int) -> np.ndarray:
+    from .color import spaces as S
+    lin = lin709 * (2.0 ** stops) * np.asarray(cast)
+    cv = S.CURVES[curve][1](S.apply_matrix(S.matrix("rec709", gamut), lin))
+    cv = cv + np.random.default_rng(seed).normal(0, 1.8 / 1023, cv.shape)
+    return np.clip(cv, 0, 1)
+
+
+def _write_png16(path: str, rgb01: np.ndarray, exe: str) -> None:
+    h, w = rgb01.shape[:2]
+    data = (np.clip(rgb01, 0, 1) * 65535 + 0.5).astype("<u2").tobytes()
+    subprocess.run([exe, "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb48le", "-s", f"{w}x{h}",
+                    "-i", "-", "-frames:v", "1", path], input=data, check=True, capture_output=True)
+
+
 def make_sample_media(force: bool = False) -> dict:
     exe = media.ffmpeg()
     if not exe:
         raise RuntimeError("Demo mode needs ffmpeg")
     d = demo_dir()
+    marker = os.path.join(d, f".demo-v{DEMO_VERSION}")
+    if not os.path.exists(marker):
+        force = True
+    # name, scene, curve, gamut, exposure error (stops), colour cast, camera description, audio seed
     specs = {
-        "interview_a": ("Interview_CamA_0412.mp4", "0x16243a", "0xc98b5a", 11),
-        "interview_b": ("Interview_CamA_0413.mp4", "0x1c2a33", "0x9fb7a8", 12),
-        "broll": ("Broll_Street_0412.mp4", "0x0e1a2b", "0xe0a050", 13),
+        "interview_a": ("Interview_CamA_0412.mp4", "interview", "slog3", "sgamut3cine", -0.8, (1.16, 1.0, 0.8),
+                        "Sony FX6 S-Log3 S-Gamut3.Cine", 11),
+        "interview_b": ("Interview_CamA_0413.mp4", "interview", "slog3", "sgamut3cine", 0.45, (0.9, 1.0, 1.14),
+                        "Sony FX6 S-Log3 S-Gamut3.Cine", 12),
+        "broll": ("Broll_Street_0412.mp4", "exterior", "dlog", "dgamut", -0.4, (0.95, 1.08, 0.95),
+                  "DJI Mavic 3 Cine D-Log D-Gamut", 13),
     }
+    pix = "yuv420p10le"
     out = {}
-    for key, (name, c0, c1, seed) in specs.items():
+    for key, (name, scene, curve, gamut, stops, cast, desc, seed) in specs.items():
         path = os.path.join(d, name)
         out[key] = path
         if os.path.exists(path) and not force:
             continue
+        lin = _interview_scene(seed=seed) if scene == "interview" else _exterior_scene()
+        png = os.path.join(d, f"{key}.png")
+        _write_png16(png, _encode_log(lin, curve, gamut, stops, cast, seed), exe)
         wav = os.path.join(d, f"{key}.wav")
         _speechy_wav(wav, 60, seed)
-        vid = f"gradients=s=1280x720:r=24:c0={c0}:c1={c1}:x0=0:y0=0:x1=1280:y1=720:speed=0.004:d=60"
-        cmd = [exe, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", vid, "-i", wav,
-               "-c:v", "libx264" if "libx264" in media.encoders() else "mpeg4", "-pix_fmt", "yuv420p",
-               "-c:a", "aac", "-b:a", "128k", "-shortest", "-metadata", "timecode=14:22:05:00", path]
+        enc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", pix] if "libx264" in media.encoders() \
+            else ["-c:v", "mpeg4", "-q:v", "3", "-pix_fmt", "yuv420p"]
+        cmd = [exe, "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-framerate", "24", "-i", png, "-i", wav,
+               *enc, "-c:a", "aac", "-b:a", "128k", "-t", "60", "-metadata", "timecode=14:22:05:00",
+               "-metadata", f"description={desc}", "-metadata", f"comment={desc}", path]
         res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:  # older ffmpeg without the gradients source
-            cmd[cmd.index("-i") + 1] = "color=c=0x16243a:s=1280x720:r=24:d=60"
+        if res.returncode != 0 and pix in cmd:      # ffmpeg built without 10-bit x264
+            cmd[cmd.index(pix)] = "yuv420p"
             subprocess.run(cmd, check=True, capture_output=True)
-        os.remove(wav)
+        for tmp in (png, wav):
+            os.remove(tmp)
+    with open(marker, "w") as f:
+        f.write("ok\n")
     # a "moved" camera file for the media doctor to find
     moved = os.path.join(d, "Card Backups", "Day2", "A014_C003_0412.mov")
-    if not os.path.exists(moved):
+    if not os.path.exists(moved) or force:
         os.makedirs(os.path.dirname(moved), exist_ok=True)
         subprocess.run([exe, "-hide_banner", "-loglevel", "error", "-y", "-i", out["broll"], "-t", "3", "-c", "copy", moved],
                        capture_output=True)
     return out
 
 
+def _mock_templates() -> str:
+    """Demo stand-ins for the labeled Auto Color templates (the mock Resolve reads these as .drx)."""
+    import json
+    from .color.grade import NODE_LABELS
+    d = os.path.join(demo_dir(), "templates")
+    os.makedirs(d, exist_ok=True)
+    for name in ("Benchtop AC0.drx", "Benchtop AC0 NR Light.drx", "Benchtop AC0 NR Medium.drx"):
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            json.dump({"labels": NODE_LABELS}, f)
+    return d
+
+
 def demo_live() -> Live:
     global _LIVE
     if _LIVE is None:
+        os.environ["BENCHTOP_TEMPLATE_DIR"] = _mock_templates()
         _LIVE = Live(demo_resolve(make_sample_media()))
     return _LIVE

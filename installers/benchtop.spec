@@ -5,7 +5,10 @@ import sys
 from PyInstaller.utils.hooks import collect_all
 
 root = os.path.abspath(".")
-datas = [(os.path.join(root, "benchtop", "ui"), os.path.join("benchtop", "ui"))]
+datas = [(os.path.join(root, "benchtop", "ui"), os.path.join("benchtop", "ui")),
+         (os.path.join(root, "benchtop", "color", "rules.toml"), os.path.join("benchtop", "color"))]
+if os.path.isdir(os.path.join(root, "benchtop", "color", "templates")):
+    datas.append((os.path.join(root, "benchtop", "color", "templates"), os.path.join("benchtop", "color", "templates")))
 binaries = []
 hidden = []
 for tool in ("ffmpeg", "ffprobe"):
