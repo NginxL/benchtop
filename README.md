@@ -121,6 +121,8 @@ pytest                              # needs ffmpeg on PATH
 
 A new tool is one Python module and one panel. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it, and demo mode means you don't need Resolve Studio to work on Benchtop. Issues labeled [good first issue](https://github.com/sshulgach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22) are scoped to an evening.
 
+Next up is **Auto Color**: camera-aware base grades on labeled nodes with a QC report. The [plan](docs/auto-color-plan.md) lists where ML engineers and colorists can help.
+
 ## Credits
 
 Made by Steven Shulgach, DP and VFX supervisor at Cinegach Studios.

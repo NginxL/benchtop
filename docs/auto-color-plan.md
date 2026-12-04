@@ -1,0 +1,138 @@
+# Auto Color: plan
+
+Status: planned, not built. Help wanted, see [Who we need](#who-we-need).
+
+Auto Color reads each shot, picks the right color pipeline for the camera and the delivery, builds a labeled node tree in Resolve, and checks the result before you see it. It produces a correct, matched base grade and a QC report in minutes. A colorist finishes from there; Auto Color doesn't claim to replace one.
+
+It runs in four stages, the same loop a colorist works in: look at the footage, decide, grade, check.
+
+```
+Perceive ──► Decide ──► Build ──► Check ──┐
+   ▲                                      │
+   └───────────── fix or flag ◄───────────┘
+```
+
+## 1 Perceive
+
+No machine learning. Benchtop already reads media with ffprobe; this stage adds measurements.
+
+| Reads | From |
+| --- | --- |
+| Camera, codec, bit depth, chroma subsampling, gamma and gamut tags, frame rate | ffprobe, Resolve clip properties |
+| ISO, white balance, shutter where the camera writes them | Clip metadata |
+| Exposure histogram, clipped highlights %, black floor, highlight roll-off | 8–16 sampled frames per shot |
+| Noise level | Variance in flat patches, per channel |
+| White balance cast | Robust gray-world plus near-neutral pixel estimate |
+| Shot similarity | Color statistics, used to group shots of one scene |
+
+Output: one shot profile (JSON) per clip, shown in the panel so you can see what it detected and correct it.
+
+## 2 Decide
+
+A rulebook, in YAML so colorists can extend it without touching Python:
+
+| Decision | Rule source |
+| --- | --- |
+| Input transform | Camera and log curve table (S-Log3, LogC3/4, V-Log, C-Log2/3, BMD Film Gen 5, N-Log, F-Log2, DJI D-Log, Apple Log, RED Log3G10) |
+| Working space | DaVinci Wide Gamut / Intermediate by default; ACEScct when the project is ACES |
+| Output transform | The delivery target from the Deliverables pack: Rec.709 Gamma 2.4, Rec.709-A, sRGB, Rec.2100 HLG/PQ |
+| Noise reduction | Thresholds on measured noise, bit depth, codec and ISO. Studio only (Resolve Free has no NR); Free gets a warning in the report |
+| Look | A template you pick, or a reference still you supply (see Model B) |
+
+An optional text brief ("moody night thriller, cool shadows, warm skin") can pick the template and its strength through an LLM. Off by default; Auto Color works without it.
+
+## 3 Build: one node tree, every node labeled
+
+Resolve's scripting API can read node labels but can't set them. So the labels live in templates: each look is a still (`.drx`) built once in Resolve with every node named. Benchtop applies it with `Graph.ApplyGradeFromDRX`, then writes the per-shot values into fixed nodes with `TimelineItem.SetCDL` and `Graph.SetLUT`. Node numbers never change between looks, so node 03 always means balance.
+
+| Node | Label | Set by |
+| --- | --- | --- |
+| 01 | `NR` | Template variant: off, light, medium (Studio) |
+| 02 | `INPUT CST` | Resolve color management per clip, or a per-camera template variant |
+| 03 | `BALANCE` | CDL: white balance and exposure |
+| 04 | `CONTRAST` | CDL: contrast and black level |
+| 05 | `MATCH` | CDL: shot-to-shot match within a scene |
+| 06 | `SKIN` | Empty, kept for the colorist |
+| 07 | `LOOK` | Per-shot `.cube` from the look engine |
+| 08 | `COLORIST` | Empty, yours |
+| 09 | `OUTPUT CST` | Template, from the delivery target |
+
+Everything stays editable: CDL values sit in the primaries, the look is a LUT on its own node you can dial back with key output gain, and nothing is baked.
+
+**Studio:** applied live to the timeline, with an undo snapshot taken first (`GrabStill` of every shot's current grade).
+
+**Free:** no scripting, so Benchtop writes a folder per timeline: the labeled templates as `.drx` stills to import into the Gallery, one `.cube` per shot, a CDL file, and a step-by-step sheet. Slower, same result.
+
+## 4 Check
+
+Benchtop computed every value, so it can render the grade onto the sampled frames itself (ffmpeg `lut3d` plus the CDL math) and measure:
+
+| Check | Fails when |
+| --- | --- |
+| Clipped highlights | More of the frame clips than the source did |
+| Crushed blacks | Shadow detail lost against the source |
+| Legal range | Outside the delivery's legal levels |
+| Gamut | Out-of-gamut pixels for the output space |
+| Scene match | ΔE2000 between matched shots above threshold |
+| Skin | Skin hue off the skin-tone line (after skin detection lands) |
+| Noise | Measured noise above threshold and NR not applied |
+
+A failing shot gets one automatic retry with adjusted values, then a flag in the report. The report sits in the Benchtop panel like the Media doctor's and exports as CSV and HTML.
+
+## Where machine learning comes in
+
+The pipeline ships first with classical math (v0). Models replace parts of it once they beat v0 in blind tests.
+
+| Part | Approach | Data |
+| --- | --- | --- |
+| v0 balance | Robust gray-world, near-neutral detection, exposure to target | None |
+| Model A, balance | Small CNN that predicts a per-shot 3D LUT from a downsampled frame. Under 1M parameters, runs on CPU in Benchtop, no GPU for users | Clean graded frames with random known damage applied (white balance, tint, exposure, saturation, wrong log curve). The model learns to undo it, so the right answer is always known exactly |
+| Model B, look and reference match | A reference still or template in, a LUT out | Before/after pairs from graded projects |
+| Train on your own grades | Tooling to fine-tune A and B on your past Resolve projects, locally or on a rented GPU | Your projects. Resolve exports a shot's grade as a LUT, which is exact ground truth for global grades |
+
+Prior art we build on or measure against:
+
+- [LumiVideo](https://eurekaarrow.github.io/LumiVideo/) (2026): the four-stage agent design this plan follows, outputting CDL and LUT parameters for Resolve.
+- [Video Color Grading via LUT Generation](https://github.com/seunghyuns98/VideoColorGrading) (ICCV 2025, Apache-2.0): reference design for Model B. Its released weights were trained on clips from commercial films, so Benchtop won't ship them.
+- [Image-Adaptive 3D LUT](https://github.com/HuiZeng/Image-Adaptive-3DLUT), [SepLUT](https://github.com/ImCharlesY/SepLUT), [NILUT](https://github.com/mv-lab/nilut): LUT-predicting models for Model A. The Image-Adaptive 3D LUT authors list a PCT patent; we check its status before using that design.
+- [OpenColorIO](https://opencolorio.org), [ACES](https://github.com/ampas/aces-dev), [OpenDRT](https://github.com/jedypod/open-display-transform): color management.
+
+## Data rules
+
+Training data is only data we have the rights to use:
+
+- Footage and grades the maintainers own.
+- CC0 and CC-BY sources, with attribution.
+- Contributor footage, with written permission from the rights holder. Client footage doesn't qualify unless the client agrees.
+
+Not used: MIT-Adobe FiveK (research-only license) or any dataset cut from commercial films. Every source is logged with its license in `DATASETS.md` before it's used.
+
+## Compute
+
+Users need no GPU; inference runs on CPU. Training runs on rented GPUs (L40S class is enough for these model sizes). Expected budget for Model A: roughly 25–50 GPU-hours across iterations. No GPU time is spent until v0 ships and the dataset is assembled.
+
+## Milestones
+
+| | Ships | ML |
+| --- | --- | --- |
+| AC-0 | Perceive, rulebook, labeled templates, v0 balance, QC report | No |
+| AC-1 | Model A replaces v0 balance when it wins the blind test | Yes |
+| AC-2 | Look templates library, reference-still match (Model B) | Yes |
+| AC-3 | Train on your own grades | Yes |
+| AC-4 | Optional text brief and an automatic critic loop | LLM |
+
+How a milestone counts as done: on held-out projects, lower ΔE2000 to the real grade than Resolve's Auto Color, and preferred by colorists in a blind A/B.
+
+## To verify in Resolve 21.2
+
+- `SetClipProperty("Input Color Space", …)` under Resolve color management and ACES.
+- `ApplyGradeFromDRX` keeps node labels, and `SetCDL` and `SetLUT` hit the expected nodes after it.
+- Free: importing `.drx` stills into the Gallery and applying them.
+
+## Who we need
+
+- **ML:** PyTorch, LUT-predicting models, dataset tooling.
+- **Colorists:** rulebook entries, look templates, blind A/B testing.
+- **Camera owners:** test clips from log profiles not covered yet.
+
+Start in the [Auto Color issue](https://github.com/sshulgach/benchtop/issues?q=label%3Aauto-color).
